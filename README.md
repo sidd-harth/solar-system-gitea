@@ -18,7 +18,7 @@ Install `curl`, set up NVM (Node Version Manager), and install Node.js `18.20.4`
 
 ```bash
 sudo apt update && sudo apt install -y curl
-curl -o- https://githubusercontent.com | bash
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash
 source ~/.bashrc
 
 nvm install 18.20.4
