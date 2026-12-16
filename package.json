@@ -17,13 +17,17 @@
     "cors": "^2.8.5",
     "express": "^4.18.2",
     "mocha-junit-reporter": "^2.2.1",
-    "mongoose": "5.13.20",
-    "nyc": "^15.1.0",
-    "serverless-http": "^3.2.0"
+    "mongoose": "^6.13.15",
+    "nyc": "^3.1.0",
+    "serverless-http": "^3.2.0",
+    "whatwg-url": "^17.3.2"
   },
   "devDependencies": {
-    "chai": "*",
-    "chai-http": "*",
-    "mocha": "*"
+    "chai": "^4.5.0",
+    "chai-http": "^4.4.0",
+    "mocha": "^10.8.2"
+  },
+  "overrides": {
+    "webidl-conversions": "^7.0.0"
   }
 }
