@@ -37,13 +37,16 @@ If the installation was successful, you should be able to run the following comm
 
 ## Run Unit Testing
     $ npm test
+    PORT=3001 npm test
 
 ## Run Code Coverage
     $ npm run coverage
 
 ## Run Application
     $ npm start
+    PORT=3001 npm start
 
 ## Access Application on Browser
     http://localhost:3000/
+    http://localhost:3001/
 
