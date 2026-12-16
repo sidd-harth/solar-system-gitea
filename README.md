@@ -1,52 +1,125 @@
-# Solar System NodeJS Application
+# Solar System Web Application
 
-A simple HTML+MongoDB+NodeJS project to display Solar System and it's planets.
-
----
-## Requirements
-
-For development, you will only need Node.js and NPM installed in your environement.
-
-### Node
-- #### Node installation on Windows
-
-  Just go on [official Node.js website](https://nodejs.org/) and download the installer.
-Also, be sure to have `git` available in your PATH, `npm` might need it (You can find git [here](https://git-scm.com/)).
-
-- #### Node installation on Ubuntu
-
-  You can install nodejs and npm easily with apt install, just run the following commands.
-
-      $ sudo apt install nodejs
-      $ sudo apt install npm
-
-- #### Other Operating Systems
-  You can find more information about the installation on the [official Node.js website](https://nodejs.org/) and the [official NPM website](https://npmjs.org/).
-
-If the installation was successful, you should be able to run the following command.
-
-    $ node --version
-    v8.11.3
-
-    $ npm --version
-    6.1.0
+A Node.js/Express web application backed by MongoDB that serves information about planets in the Solar System, complete with Mocha/Chai unit tests and JUnit XML reporting for CI/CD pipelines.
 
 ---
-## Install Dependencies from `package.json`
-    $ npm install
 
-## Run Unit Testing
-    $ npm test
-    PORT=3001 npm test
+## Prerequisites
 
-## Run Code Coverage
-    $ npm run coverage
+- **OS:** Ubuntu 20.04 / 22.04 / 24.04
+- **Node.js:** `v18.20.4` (managed via NVM)
+- **Database:** MongoDB Atlas cluster or local MongoDB instance
 
-## Run Application
-    $ npm start
-    PORT=3001 npm start
+---
 
-## Access Application on Browser
-    http://localhost:3000/
-    http://localhost:3001/
+## 1. Install Node.js & npm (via NVM)
 
+Install `curl`, set up NVM (Node Version Manager), and install Node.js `18.20.4`:
+
+```bash
+sudo apt update && sudo apt install -y curl
+curl -o- https://githubusercontent.com | bash
+source ~/.bashrc
+
+nvm install 18.20.4
+nvm use 18.20.4
+nvm alias default 18.20.4
+```
+
+Verify the installation:
+
+```bash
+node -v   # Should output v18.20.4
+npm -v    # Should output 10.7.0
+```
+
+---
+
+## 2. Project Setup & Dependency Installation
+
+Clone the repository, navigate into the project directory, and install compatible package versions (`mongoose@6`, `chai@4`, `chai-http@4`, and the `webidl-conversions` override):
+
+```bash
+cd /root/solar-system-gitea
+rm -rf node_modules package-lock.json
+
+npm pkg delete dependencies.webidl-conversions
+npm pkg set overrides.webidl-conversions="^7.0.0"
+
+npm install
+npm install mongoose@6
+npm install chai@4 chai-http@4 --save-dev
+```
+
+---
+
+## 3. Configuration (`app.js` & Environment Variables)
+
+### Port Configuration
+If port `3000` is already in use (for example, by Gitea on the same server), ensure `app.js` listens on `process.env.PORT || 3000`:
+
+```javascript
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+    console.log("Server successfully running on port - " + PORT);
+});
+```
+
+### MongoDB Connection
+If your `app.js` uses environment variables for MongoDB, export them before running tests or starting the server:
+
+```bash
+export MONGO_URI="mongodb+srv://<cluster-url>/<db-name>"
+export MONGO_USERNAME="<username>"
+export MONGO_PASSWORD="<password>"
+```
+
+*(If credentials are configured directly inside `app.js`, you can skip exporting these variables.)*
+
+---
+
+## 4. Running Unit Tests
+
+Run the Mocha/Chai test suite on a free port (e.g., `3001`):
+
+```bash
+PORT=3001 npm test
+```
+
+- **Exit Code Check:** Run `echo $?` (`0` indicates all tests passed).
+- **Test Report:** Generates `test-results.xml` in the project root for CI tools like Jenkins.
+
+---
+
+## 5. Starting the Application
+
+Start the Express server on port `3001`:
+
+```bash
+PORT=3001 npm start
+```
+
+Open your browser and visit `http://<server-ip>:3001` to view the application. Press `Ctrl + C` to stop the server.
+
+---
+
+## 6. Jenkins CI/CD Pipeline Example
+
+```groovy
+stage('Install Dependencies') {
+    steps {
+        sh 'npm install'
+    }
+}
+
+stage('Unit Testing') {
+    steps {
+        sh 'PORT=3001 npm test'
+    }
+    post {
+        always {
+            junit 'test-results.xml'
+        }
+    }
+}
+```
