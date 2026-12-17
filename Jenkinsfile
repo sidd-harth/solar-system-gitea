@@ -21,18 +21,22 @@ pipeline {
 
     stage('Installing Dependencies') {
       steps {
-        //sh 'npm install --no-audit'
-        sh 'npm audit --omit=dev'
+        sh '''
+          npm install --save-dev mocha@latest nyc@latest
+          rm -rf node_modules package-lock.json
+          npm install --no-audit
+        '''
+        
       }
     }
 
-
+//npm audit --audit-level=critical
 stage('Dependency Scanning') {
   parallel {
     stage('NPM Dependency Audit') {
       steps {
         sh '''
-          npm audit --audit-level=critical
+          npm audit --omit=dev'
           echo $?
         '''
       }
