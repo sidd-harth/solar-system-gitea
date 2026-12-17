@@ -21,6 +21,9 @@ pipeline {
       }
     }
 
+
+stage('Dependency Scanning') {
+  parallel {
     stage('NPM Dependency Audit') {
       steps {
         sh '''
@@ -41,6 +44,8 @@ pipeline {
       }
    }
 
+  } //paralle stage end
+} //stage Dependency Scanning end
 
     
   } //stages end
