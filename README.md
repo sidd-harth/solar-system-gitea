@@ -54,30 +54,7 @@ npm install chai@4 chai-http@4 --save-dev
 
 ---
 
-## 3. Port & Database Configuration (`app.js` & `Dockerfile`)
-
-### Change Default Port from `3000` to `3001`
-To avoid port conflicts (such as Gitea running on port `3000`), update both `app.js` and `Dockerfile` to use port `3001`:
-
-```bash
-sed -i 's/3000/3001/g' app.js
-sed -i 's/3000/3001/g' Dockerfile
-```
-
-In `app.js`, the server listener should look like:
-
-```javascript
-const PORT = process.env.PORT || 3001;
-app.listen(PORT, () => {
-    console.log("Server successfully running on port - " + PORT);
-});
-```
-
-And in `Dockerfile`:
-
-```dockerfile
-EXPOSE 3001
-```
+## 3. Database Configuration (`app.js` & `Dockerfile`)
 
 ### MongoDB Connection
 If your `app.js` uses environment variables for MongoDB, export them before running tests or starting the server:
