@@ -5,6 +5,10 @@ pipeline {
     nodejs 'nodejs'
   }
 
+  environment {
+     MONGO_URI = "mongodb+srv://supercluster.d83jj.mongodb.net/superData"
+  }
+
   stages {
     stage('VM Node Version') {
       steps {
@@ -73,11 +77,21 @@ stage('Dependency Scanning') {
     } //paralle stage end
   } //stage Dependency Scanning end
 
-    // stage('Unit Testing') {
-    //   steps {
-    //     sh 'npm test'
-    //   }
-    // }
+stage('Unit Testing') {
+    steps {
+        withCredentials([
+            usernamePassword(
+                credentialsId: 'mongo-db-credentials',
+                usernameVariable: 'MONGO_USERNAME',
+                passwordVariable: 'MONGO_PASSWORD'
+            )
+        ]) {
+            sh 'npm test'
+        }
+        // Archive JUnit XML results
+        junit allowEmptyResults: true, testResults: '**/test-results.xml'
+    }
+}
 
 
     
