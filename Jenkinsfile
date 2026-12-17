@@ -41,6 +41,10 @@ stage('Dependency Scanning') {
           --format 'ALL'
           --prettyPrint
         ''', odcInstallation: 'owasp'
+
+        dependencyCheckPublisher failedTotalCritical: 1,
+                                  pattern: 'dependency-check-report.xml',
+                                  stopBuild: true
       }
    }
 
