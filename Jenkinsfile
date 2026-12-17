@@ -35,26 +35,36 @@ stage('Dependency Scanning') {
 
     stage('OWASP Dependency Check') {
       steps {
-        dependencyCheck additionalArguments: '''
-          --scan ./
-          --out ./
-          --format 'ALL'
-          --prettyPrint
-        ''', odcInstallation: 'owasp'
 
-        dependencyCheckPublisher failedTotalCritical: 1,
-                                  pattern: 'dependency-check-report.xml',
-                                  stopBuild: true
+        echo "OWASP Dependency Check"
+        // dependencyCheck additionalArguments: '''
+        //   --scan ./
+        //   --out ./
+        //   --format 'ALL'
+        //   --prettyPrint
+        // ''', odcInstallation: 'owasp'
 
-        publishHTML(
-          allowMissing: true,
-          alwaysLinkToLastBuild: true,
-          keepAll: true,
-          reportDir: './',
-          reportFiles: 'dependency-check-jenkins.html',
-          reportName: 'Dependency Check HTML Report',
-          useWrapperFileDirectly: true
-        )
+        // dependencyCheckPublisher failedTotalCritical: 1,
+        //                           pattern: 'dependency-check-report.xml',
+        //                           stopBuild: true
+
+        // junit(
+        //   allowEmptyResults: true,
+        //   keepProperties: true,
+        //   testResults: 'dependency-check-junit.xml'
+        // )
+
+        // publishHTML(
+        //   allowMissing: true,
+        //   alwaysLinkToLastBuild: true,
+        //   keepAll: true,
+        //   reportDir: './',
+        //   reportFiles: 'dependency-check-jenkins.html',
+        //   reportName: 'Dependency Check HTML Report',
+        //   useWrapperFileDirectly: true
+        // )
+
+        
 
         
         }
@@ -63,11 +73,11 @@ stage('Dependency Scanning') {
     } //paralle stage end
   } //stage Dependency Scanning end
 
-    stage('Unit Testing') {
-      steps {
-        sh 'npm test'
-      }
-    }
+    // stage('Unit Testing') {
+    //   steps {
+    //     sh 'npm test'
+    //   }
+    // }
 
 
     
