@@ -21,7 +21,8 @@ pipeline {
 
     stage('Installing Dependencies') {
       steps {
-        sh 'npm install --no-audit'
+        //sh 'npm install --no-audit'
+        sh 'npm audit --omit=dev'
       }
     }
 
