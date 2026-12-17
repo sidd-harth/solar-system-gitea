@@ -57,11 +57,18 @@ stage('Dependency Scanning') {
         )
 
         
-      }
-   }
+        }
+     }
 
-  } //paralle stage end
-} //stage Dependency Scanning end
+    } //paralle stage end
+  } //stage Dependency Scanning end
+
+    stage('Unit Testing') {
+      steps {
+        sh 'npm test'
+      }
+    }
+
 
     
   } //stages end
