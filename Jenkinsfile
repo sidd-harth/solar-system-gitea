@@ -24,7 +24,6 @@ pipeline {
         sh '''
           npm install --save-dev mocha@latest nyc@latest
           npm install --save-dev superagent@latest
-          rm -rf node_modules package-lock.json
           npm install --no-audit
         '''
         
