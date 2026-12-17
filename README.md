@@ -1,6 +1,6 @@
 # Solar System Web Application
 
-A Node.js/Express web application backed by MongoDB that serves information about planets in the Solar System, complete with Mocha/Chai unit tests and JUnit XML reporting for CI/CD pipelines.
+A Node.js/Express web application backed by MongoDB that serves information about planets in the Solar System, complete with Mocha/Chai unit tests, JUnit XML reporting, and Docker support for CI/CD pipelines.
 
 ---
 
@@ -9,6 +9,7 @@ A Node.js/Express web application backed by MongoDB that serves information abou
 - **OS:** Ubuntu 20.04 / 22.04 / 24.04
 - **Node.js:** `v18.20.4` (managed via NVM)
 - **Database:** MongoDB Atlas cluster or local MongoDB instance
+- **Docker:** (Optional) For building and running the containerized app
 
 ---
 
@@ -53,16 +54,29 @@ npm install chai@4 chai-http@4 --save-dev
 
 ---
 
-## 3. Configuration (`app.js` & Environment Variables)
+## 3. Port & Database Configuration (`app.js` & `Dockerfile`)
 
-### Port Configuration
-If port `3000` is already in use (for example, by Gitea on the same server), ensure `app.js` listens on `process.env.PORT || 3000`:
+### Change Default Port from `3000` to `3001`
+To avoid port conflicts (such as Gitea running on port `3000`), update both `app.js` and `Dockerfile` to use port `3001`:
+
+```bash
+sed -i 's/3000/3001/g' app.js
+sed -i 's/3000/3001/g' Dockerfile
+```
+
+In `app.js`, the server listener should look like:
 
 ```javascript
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
     console.log("Server successfully running on port - " + PORT);
 });
+```
+
+And in `Dockerfile`:
+
+```dockerfile
+EXPOSE 3001
 ```
 
 ### MongoDB Connection
@@ -80,10 +94,10 @@ export MONGO_PASSWORD="SuperPassword"  #<password>
 
 ## 4. Running Unit Tests
 
-Run the Mocha/Chai test suite on a free port (e.g., `3001`):
+Run the Mocha/Chai test suite (defaults to port `3001`):
 
 ```bash
-PORT=3001 npm test
+npm test
 ```
 
 - **Exit Code Check:** Run `echo $?` (`0` indicates all tests passed).
@@ -93,13 +107,22 @@ PORT=3001 npm test
 
 ## 5. Starting the Application
 
+### Run Locally via Node
 Start the Express server on port `3001`:
 
 ```bash
-PORT=3001 npm start
+npm start
 ```
 
-Open your browser and visit `http://<server-ip>:3001` to view the application. Press `Ctrl + C` to stop the server.
+### Run via Docker
+Build the image and run the container mapped to port `3001`:
+
+```bash
+docker build -t solar-system:latest .
+docker run -d -p 3001:3001 solar-system:latest
+```
+
+Open your browser and visit `http://<server-ip>:3001` to view the application.
 
 ---
 
@@ -114,7 +137,7 @@ stage('Install Dependencies') {
 
 stage('Unit Testing') {
     steps {
-        sh 'PORT=3001 npm test'
+        sh 'npm test'
     }
     post {
         always {
@@ -123,3 +146,6 @@ stage('Unit Testing') {
     }
 }
 ```
+
+
+
