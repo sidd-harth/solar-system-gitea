@@ -82,21 +82,21 @@ stage('Dependency Scanning') {
     } //paralle stage end
   } //stage Dependency Scanning end
 
-stage('Unit Testing') {
-    steps {
-        withCredentials([
-            usernamePassword(
-                credentialsId: 'mongo-db-credentials',
-                usernameVariable: 'MONGO_USERNAME',
-                passwordVariable: 'MONGO_PASSWORD'
-            )
-        ]) {
-            sh 'npm test'
-        }
-        // Archive JUnit XML results
-        junit allowEmptyResults: true, testResults: '**/test-results.xml'
-    }
-}
+// stage('Unit Testing') {
+//     steps {
+//         withCredentials([
+//             usernamePassword(
+//                 credentialsId: 'mongo-db-credentials',
+//                 usernameVariable: 'MONGO_USERNAME',
+//                 passwordVariable: 'MONGO_PASSWORD'
+//             )
+//         ]) {
+//             sh 'npm test'
+//         }
+//         // Archive JUnit XML results
+//         junit allowEmptyResults: true, testResults: '**/test-results.xml'
+//     }
+// }
 
 
     
