@@ -69,9 +69,9 @@ app.listen(PORT, () => {
 If your `app.js` uses environment variables for MongoDB, export them before running tests or starting the server:
 
 ```bash
-export MONGO_URI="mongodb+srv://<cluster-url>/<db-name>"
-export MONGO_USERNAME="<username>"
-export MONGO_PASSWORD="<password>"
+export MONGO_URI="mongodb+srv://supercluster.d83jj.mongodb.net/superData"   #mongodb+srv://<cluster-url>/<db-name>
+export MONGO_USERNAME="superuser"   #<username>
+export MONGO_PASSWORD="SuperPassword"  #<password>
 ```
 
 *(If credentials are configured directly inside `app.js`, you can skip exporting these variables.)*
