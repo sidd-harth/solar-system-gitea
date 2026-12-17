@@ -91,7 +91,7 @@ app.get('/ready',   function(req, res) {
     });
 })
 
-const PORT = process.env.PORT || 3000; app.listen(PORT, () => { console.log("Server successfully running on port - " +3000); })
+const PORT = process.env.PORT || 3001; app.listen(PORT, () => { console.log("Server successfully running on port - " +3001); })
 module.exports = app;
 
 //module.exports.handler = serverless(app)
