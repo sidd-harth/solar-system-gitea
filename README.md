@@ -22,16 +22,16 @@ sudo apt update && sudo apt install -y curl
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash
 source ~/.bashrc
 
-nvm install 18.20.4
-nvm use 18.20.4
-nvm alias default 18.20.4
+nvm install 26.15.1
+nvm use 26.15.1
+nvm alias default 26.15.1
 ```
 
 Verify the installation:
 
 ```bash
-node -v   # Should output v18.20.4
-npm -v    # Should output 10.7.0
+node -v   # Should output v26.15.1
+npm -v    # Should output 11.21.3
 ```
 
 ---
