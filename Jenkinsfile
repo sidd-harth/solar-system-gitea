@@ -24,7 +24,7 @@ pipeline {
 
     stage('Checkout SCM') {
       steps {
-        git branch: "${params.BRANCH_NAME}", url: 'https://github.com/azdn949-org/solar-system.git'
+        git branch: "${env.BRANCH_NAME}", url: 'https://github.com/azdn949-org/solar-system.git'
       }
     }
     
