@@ -31,6 +31,7 @@ stage('Dependency Scanning') {
     stage('NPM Dependency Audit') {
       steps {
         sh 'npm audit --omit=dev --audit-level=critical'
+        sh 'echo $?'
       }
     }
 
