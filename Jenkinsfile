@@ -72,7 +72,7 @@ stage('Dependency Scanning') {
     } //paralle stage end
   } //stage Dependency Scanning end
 
- stage('Unit Testing') {
+    stage('Unit Testing') {
       steps {
         withCredentials([
           usernamePassword(
@@ -81,11 +81,15 @@ stage('Dependency Scanning') {
             passwordVariable: 'MONGO_PASSWORD'
           )
         ]) {
-          sh 'npm test'
+          sh '''
+            pkill -f "node app.js" || true
+            npm test
+          '''
         }
       }
       post {
         always {
+          sh 'cat test-results.xml || true'
           junit allowEmptyResults: true, testResults: '**/test-results.xml'
         }
       }
