@@ -65,32 +65,30 @@ stage('Dependency Scanning') {
         //   reportName: 'Dependency Check HTML Report',
         //   useWrapperFileDirectly: true
         // )
-
-        
-
-        
         }
      }
 
     } //paralle stage end
   } //stage Dependency Scanning end
 
-stage('Unit Testing') {
-    steps {
+ stage('Unit Testing') {
+      steps {
         withCredentials([
-            usernamePassword(
-                credentialsId: 'mongo-db-credentials',
-                usernameVariable: 'MONGO_USERNAME',
-                passwordVariable: 'MONGO_PASSWORD'
-            )
+          usernamePassword(
+            credentialsId: 'mongo-db-credentials',
+            usernameVariable: 'MONGO_USERNAME',
+            passwordVariable: 'MONGO_PASSWORD'
+          )
         ]) {
-            sh 'npm test'
+          sh 'npm test'
         }
-        // Archive JUnit XML results
-        junit allowEmptyResults: true, testResults: '**/test-results.xml'
+      }
+      post {
+        always {
+          junit allowEmptyResults: true, testResults: '**/test-results.xml'
+        }
+      }
     }
-}
-
 
     
   } //stages end
