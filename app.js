@@ -53,19 +53,33 @@ var planetModel = mongoose.model('planets', dataSchema);
 
 
 
-app.post('/planet',   function(req, res) {
-   // console.log("Received Planet ID " + req.body.id)
-    planetModel.findOne({
-        id: req.body.id
-    }, function(err, planetData) {
-        if (err) {
-            alert("Ooops, We only have 9 planets and a sun. Select a number from 0 - 9")
-            res.send("Error in Planet Data")
-        } else {
-            res.send(planetData);
-        }
-    })
-})
+// app.post('/planet',   function(req, res) {
+//    // console.log("Received Planet ID " + req.body.id)
+//     planetModel.findOne({
+//         id: req.body.id
+//     }, function(err, planetData) {
+//         if (err) {
+//             alert("Ooops, We only have 9 planets and a sun. Select a number from 0 - 9")
+//             res.send("Error in Planet Data")
+//         } else {
+//             res.send(planetData);
+//         }
+//     })
+// })
+
+app.post('/planet', function(req, res) {
+    planetModel.findOne({ id: req.body.id })
+        .then((planetData) => {
+            if (!planetData) {
+                res.status(404).send("Ooops, We only have 9 planets and a sun. Select a number from 0 - 9");
+            } else {
+                res.send(planetData);
+            }
+        })
+        .catch((err) => {
+            res.status(500).send("Error in Planet Data");
+        });
+});
 
 app.get('/',   async (req, res) => {
     res.sendFile(path.join(__dirname, '/', 'index.html'));
