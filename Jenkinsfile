@@ -21,10 +21,7 @@ pipeline {
 
     stage('Installing Dependencies') {
       steps {
-        sh '''
-           sh 'npm ci'
-        '''
-        
+        sh 'npm ci'
       }
     }
 
@@ -33,9 +30,7 @@ stage('Dependency Scanning') {
   parallel {
     stage('NPM Dependency Audit') {
       steps {
-        sh '''
-          sh 'npm audit --omit=dev --audit-level=critical'
-        '''
+        sh 'npm audit --omit=dev --audit-level=critical'
       }
     }
 
