@@ -19,7 +19,7 @@ Install `curl`, set up NVM (Node Version Manager), and install Node.js `26.15.1`
 
 ```bash
 sudo apt update && sudo apt install -y curl
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash
+curl -o- https://githubusercontent.com | bash
 source ~/.bashrc
 
 nvm install 26.15.1
@@ -41,7 +41,7 @@ npm -v    # Should output 11.21.3
 Clone the repository, navigate into the project directory, and install dependencies from `package-lock.json`:
 
 ```bash
-cd /root/solar-system-gitea
+cd /root/solar-system
 npm ci
 ```
 
@@ -52,6 +52,21 @@ rm -rf node_modules package-lock.json
 npm uninstall istanbul
 npm install mongoose@latest
 npm install --save-dev mocha@10 nyc@latest chai@4 chai-http@latest
+```
+
+### CommonJS Compatibility Fix (`app-test.js`)
+Because `chai-http@5+` uses ES module exports, ensure the top of `app-test.js` imports `.default` without declaring `chaiHttp` twice:
+
+```javascript
+let mongoose = require("mongoose");
+let server = require("./app");
+let chai = require("chai");
+let chaiHttpModule = require("chai-http");
+const chaiHttp = chaiHttpModule.default || chaiHttpModule;
+
+// Assertion
+chai.should();
+chai.use(chaiHttp);
 ```
 
 ---
