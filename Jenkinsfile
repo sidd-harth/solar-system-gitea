@@ -22,9 +22,7 @@ pipeline {
     stage('Installing Dependencies') {
       steps {
         sh '''
-          npm install --save-dev mocha@latest nyc@latest
-          npm install --save-dev superagent@latest
-          npm install --no-audit
+          npm install
         '''
         
       }
@@ -36,7 +34,7 @@ stage('Dependency Scanning') {
     stage('NPM Dependency Audit') {
       steps {
         sh '''
-          npm audit --omit=dev'
+          npm audit
           echo $?
         '''
       }
