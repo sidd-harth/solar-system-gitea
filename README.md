@@ -54,39 +54,6 @@ npm install mongoose@latest
 npm install --save-dev mocha@10 nyc@latest chai@4 chai-http@latest
 ```
 
-### Compatibility Fixes for Modern Packages
-
-#### 1. `app-test.js` (`chai-http@5+` ES Module Export)
-Because `chai-http@5+` uses ES module exports, ensure the top of `app-test.js` imports `.default` without declaring `chaiHttp` twice:
-
-```javascript
-let mongoose = require("mongoose");
-let server = require("./app");
-let chai = require("chai");
-let chaiHttpModule = require("chai-http");
-const chaiHttp = chaiHttpModule.default || chaiHttpModule;
-
-// Assertion
-chai.should();
-chai.use(chaiHttp);
-```
-
-#### 2. `app.js` (`mongoose@7+` Promise-Based Connection)
-Modern Mongoose no longer accepts callbacks in `mongoose.connect()` or model queries (`findOne`). Replace the legacy callback block in `app.js` with `.then()` and `.catch()`:
-
-```javascript
-mongoose.connect(process.env.MONGO_URI, {
-    user: process.env.MONGO_USERNAME,
-    pass: process.env.MONGO_PASSWORD
-})
-.then(() => {
-    console.log("MongoDB Connection Successful");
-})
-.catch((err) => {
-    console.log("error!! " + err);
-});
-```
-
 ---
 
 ## 3. Database Configuration (`app.js` & `Dockerfile`)
