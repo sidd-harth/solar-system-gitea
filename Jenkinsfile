@@ -21,6 +21,12 @@ pipeline {
         deleteDir()
       }
     }
+
+    stage('Checkout SCM') {
+      steps {
+        git branch: "${params.BRANCH_NAME}", url: 'https://github.com/azdn949-org/solar-system.git'
+      }
+    }
     
     stage('VM Node Version') {
       steps {
