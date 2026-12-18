@@ -44,12 +44,9 @@ Clone the repository, navigate into the project directory, and install compatibl
 cd /root/solar-system-gitea
 rm -rf node_modules package-lock.json
 
-npm pkg delete dependencies.webidl-conversions
-npm pkg set overrides.webidl-conversions="^7.0.0"
-
-npm install
-npm install mongoose@6
-npm install chai@4 chai-http@4 --save-dev
+npm uninstall istanbul
+npm install mongoose@latest
+npm install --save-dev mocha@latest nyc@latest chai@4 chai-http@latest
 ```
 
 ---
