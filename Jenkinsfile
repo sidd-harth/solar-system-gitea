@@ -1,11 +1,6 @@
 pipeline {
   agent any
 
-  options {
-    // Prevents Jenkins from checking out code before our Clean Workspace stage runs
-    skipDefaultCheckout()
-  }
-
   tools {
     nodejs 'nodejs'
   }
@@ -16,18 +11,6 @@ pipeline {
 
   stages {
 
-    stage('Clean Workspace') {
-      steps {
-        deleteDir()
-      }
-    }
-
-    stage('Checkout SCM') {
-      steps {
-        git branch: "${env.BRANCH_NAME}", url: 'https://github.com/azdn949-org/solar-system.git'
-      }
-    }
-    
     stage('VM Node Version') {
       steps {
         sh '''
