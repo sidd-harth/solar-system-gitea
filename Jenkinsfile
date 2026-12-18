@@ -83,7 +83,7 @@ stage('Dependency Scanning') {
         ]) {
           sh '''
             pkill -f "node app.js" || true
-            sed -i 's/chai\\.request(/chaiHttpModule.request.execute(/g; s/chaiHttp\\.request\\.execute(/chaiHttpModule.request.execute(/g' app-test.js
+           // sed -i 's/chai\\.request(/chaiHttpModule.request.execute(/g; s/chaiHttp\\.request\\.execute(/chaiHttpModule.request.execute(/g' app-test.js
             npm test
           '''
         }
