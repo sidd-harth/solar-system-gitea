@@ -7,7 +7,7 @@ A Node.js/Express web application backed by MongoDB that serves information abou
 ## Prerequisites
 
 - **OS:** Ubuntu 20.04 / 22.04 / 24.04
-- **Node.js:** `v18.20.4` (managed via NVM)
+- **Node.js:** `v26.15.1` (managed via NVM)
 - **Database:** MongoDB Atlas cluster or local MongoDB instance
 - **Docker:** (Optional) For building and running the containerized app
 
@@ -15,11 +15,11 @@ A Node.js/Express web application backed by MongoDB that serves information abou
 
 ## 1. Install Node.js & npm (via NVM)
 
-Install `curl`, set up NVM (Node Version Manager), and install Node.js `18.20.4`:
+Install `curl`, set up NVM (Node Version Manager), and install Node.js `26.15.1`:
 
 ```bash
 sudo apt update && sudo apt install -y curl
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash
+curl -o- https://githubusercontent.com | bash
 source ~/.bashrc
 
 nvm install 26.15.1
@@ -38,15 +38,20 @@ npm -v    # Should output 11.21.3
 
 ## 2. Project Setup & Dependency Installation
 
-Clone the repository, navigate into the project directory, and install compatible package versions (`mongoose@6`, `chai@4`, `chai-http@4`, and the `webidl-conversions` override):
+Clone the repository, navigate into the project directory, and install dependencies from `package-lock.json`:
 
 ```bash
 cd /root/solar-system-gitea
-rm -rf node_modules package-lock.json
+npm ci
+```
 
+*(Note: If setting up or upgrading dependencies from scratch, use `mocha@10` for compatibility with `mocha-junit-reporter`, alongside `mongoose@latest`, `nyc@latest`, `chai@4`, and `chai-http@latest`:)*
+
+```bash
+rm -rf node_modules package-lock.json
 npm uninstall istanbul
 npm install mongoose@latest
-npm install --save-dev mocha@latest nyc@latest chai@4 chai-http@latest
+npm install --save-dev mocha@10 nyc@latest chai@4 chai-http@latest
 ```
 
 ---
@@ -103,23 +108,27 @@ Open your browser and visit `http://<server-ip>:3001` to view the application.
 ## 6. Jenkins CI/CD Pipeline Example
 
 ```groovy
-stage('Install Dependencies') {
-    steps {
-        sh 'npm install'
+pipeline {
+    agent any
+    tools {
+        nodejs 'NodeJS 26.15.1'
     }
-}
-
-stage('Unit Testing') {
-    steps {
-        sh 'npm test'
-    }
-    post {
-        always {
-            junit 'test-results.xml'
+    stages {
+        stage('Install Dependencies') {
+            steps {
+                sh 'npm ci'
+            }
+        }
+        stage('Unit Testing') {
+            steps {
+                sh 'npm test'
+            }
+            post {
+                always {
+                    junit 'test-results.xml'
+                }
+            }
         }
     }
 }
 ```
-
-
-
