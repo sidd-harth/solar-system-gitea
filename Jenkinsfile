@@ -163,6 +163,7 @@ stage('Dependency Scanning') {
               -Dsonar.projectKey=test-azdn949-org_solar-system \
               -Dsonar.organization=test-azdn949-org
               -Dsonar.sources=.
+              -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/target/**,**/*.min.js
         """
       }
     }
