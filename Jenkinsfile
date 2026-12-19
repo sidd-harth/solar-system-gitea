@@ -165,7 +165,7 @@ stage('Dependency Scanning') {
               -Dsonar.sources=app.js,app-controller.js,app-test.js \
               -Dsonar.javascript.node.maxspace=128 \
               -Dsonar.sensor.cache.enable=false \
-              -Dsonar.nodejs.executable=/usr/bin/node
+              -Dsonar.nodejs.executable=\$(which node)
         """
       }
     }
