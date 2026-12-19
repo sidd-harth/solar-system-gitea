@@ -152,7 +152,10 @@ stage('Dependency Scanning') {
        }
     }
 
-    post {
+    
+  } //stages end
+
+   post {
       always {
           // Unit Testing Stage
             sh 'cat test-results.xml || true'
@@ -169,6 +172,5 @@ stage('Dependency Scanning') {
             ])
         } //always end
     } //post section end
-    
-  } //stages end
-}//pipleine end
+  
+}//pipeline end
