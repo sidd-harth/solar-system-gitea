@@ -154,11 +154,11 @@ stage('Dependency Scanning') {
 
     post {
       always {
-          # Unit Testing Stage
+          // Unit Testing Stage
             sh 'cat test-results.xml || true'
             junit allowEmptyResults: true, testResults: '**/test-results.xml'
         
-          # Code Coverage Stage
+          // Code Coverage Stage
             publishHTML([
               allowMissing: true,
               alwaysLinkToLastBuild: true,
