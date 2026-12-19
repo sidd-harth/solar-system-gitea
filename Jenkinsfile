@@ -10,6 +10,7 @@ pipeline {
      MONGO_DB_CREDS = credentials('mongo-db-credentials')
      MONGO_USERNAME = credentials('mongo-db-username')
      MONGO_PASSWORD = credentials('mongo-db-password')
+     SONAR_SCANNER_HOME = tool 'sonarqube-scanner'
   }
 
   stages {
@@ -150,6 +151,18 @@ stage('Dependency Scanning') {
             sh 'npm run coverage'
           }
        }
+    }
+
+    stage('SAST - SonarQube') {
+      steps {
+        sh 'echo $SONAR_SCANNER_HOME'
+        sh """
+          $SONAR_SCANNER_HOME/bin/sonar-scanner \
+              -Dsonar.token=8e1b0b0c93d8c154dd4ba75678cd64d4e4f8d9b6 \
+              -Dsonar.projectKey=test-azdn949-org_solar-system \
+              -Dsonar.organization=test-azdn949-org
+        """
+      }
     }
 
     
