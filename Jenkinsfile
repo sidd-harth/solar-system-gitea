@@ -157,7 +157,8 @@ stage('Dependency Scanning') {
           $SONAR_SCANNER_HOME/bin/sonar-scanner \
               -Dsonar.token=8e1b0b0c93d8c154dd4ba75678cd64d4e4f8d9b6 \
               -Dsonar.projectKey=test-azdn949-org_solar-system \
-              -Dsonar.organization=test-azdn949-org
+              -Dsonar.organization=test-azdn949-org \
+              -Dsonar.sources=.
         """
       }
     }
