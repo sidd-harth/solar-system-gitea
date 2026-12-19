@@ -102,9 +102,6 @@ stage('Dependency Scanning') {
 
     stage('Unit Testing') {
       steps {
-          sh 'echo DB Creds    → $MONGO_DB_CREDS'
-          sh 'echo Username    → $MONGO_USERNAME'
-          sh 'echo Password    → $MONGO_PASSWORD'
           sh '''
             pkill -f "node app.js" || true
             npm test
@@ -163,6 +160,7 @@ stage('Dependency Scanning') {
               -Dsonar.projectKey=test-azdn949-org_solar-system \
               -Dsonar.organization=test-azdn949-org \
               -Dsonar.sources=app.js,app-controller.js,app-test.js \
+              -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info \
               -Dsonar.javascript.node.maxspace=128 \
               -Dsonar.sensor.cache.enable=false \
               -Dsonar.nodejs.executable=\$(which node)
