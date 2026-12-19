@@ -167,7 +167,7 @@ stage('Dependency Scanning') {
     stage('SAST - SonarQube') {
       steps {
           timeout(time: 60, unit: 'SECONDS') {
-              withSonarQubeEnv('sonar-qube-server') {
+              withSonarQubeEnv('sonarqube-server') {
                   sh '''
                        $SONAR_SCANNER_HOME/bin/sonar-scanner \
                           -Dsonar.projectKey=test-azdn949-org_solar-system \
