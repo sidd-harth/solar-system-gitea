@@ -95,6 +95,18 @@ stage('Dependency Scanning') {
       }
     }
 
+    stage('Code Coverage') {
+      steps {
+        withCredentials([usernamePassword(
+          credentialsId: 'mongo-db-credentials',
+          usernameVariable: 'MONGO_USERNAME',
+          passwordVariable: 'MONGO_PASSWORD'
+        )]) {
+          sh 'npm run coverage'
+        }
+      }
+    }
+
     
   } //stages end
 }//pipleine end
