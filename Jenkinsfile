@@ -11,7 +11,6 @@ pipeline {
      MONGO_USERNAME = credentials('mongo-db-username')
      MONGO_PASSWORD = credentials('mongo-db-password')
      SONAR_SCANNER_HOME = tool 'sonarqube-scanner'
-     SONAR_SCANNER_OPTS = "-Xmx256m -XX:MaxMetaspaceSize=128m"
   }
 
   stages {
@@ -161,7 +160,6 @@ stage('Dependency Scanning') {
               -Dsonar.organization=test-azdn949-org \
               -Dsonar.sources=app.js,app-controller.js,app-test.js \
               -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info \
-              -Dsonar.javascript.node.maxspace=128 \
               -Dsonar.sensor.cache.enable=false \
               -Dsonar.nodejs.executable=\$(which node)
         """
