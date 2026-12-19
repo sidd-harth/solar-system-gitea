@@ -7,6 +7,9 @@ pipeline {
 
   environment {
      MONGO_URI = "mongodb+srv://supercluster.d83jj.mongodb.net/superData"
+     MONGO_DB_CREDS = credentials('mongo-db-credentials')
+     MONGO_USERNAME = credentials('mongo-db-username')
+     MONGO_PASSWORD = credentials('mongo-db-password')
   }
 
   stages {
@@ -72,36 +75,73 @@ stage('Dependency Scanning') {
     } //paralle stage end
   } //stage Dependency Scanning end
 
+    // stage('Unit Testing') {
+    //   steps {
+    //     withCredentials([
+    //       usernamePassword(
+    //         credentialsId: 'mongo-db-credentials',
+    //         usernameVariable: 'MONGO_USERNAME',
+    //         passwordVariable: 'MONGO_PASSWORD'
+    //       )
+    //     ]) {
+    //       sh '''
+    //         pkill -f "node app.js" || true
+    //         npm test
+    //       '''
+    //     }
+    //   }
+    //   post {
+    //     always {
+    //       sh 'cat test-results.xml || true'
+    //       junit allowEmptyResults: true, testResults: '**/test-results.xml'
+    //     }
+    //   }
+    // }
+
     stage('Unit Testing') {
       steps {
-        withCredentials([
-          usernamePassword(
-            credentialsId: 'mongo-db-credentials',
-            usernameVariable: 'MONGO_USERNAME',
-            passwordVariable: 'MONGO_PASSWORD'
-          )
-        ]) {
+          sh 'echo DB Creds    → $MONGO_DB_CREDS'
+          sh 'echo Username    → $MONGO_USERNAME'
+          sh 'echo Password    → $MONGO_PASSWORD'
           sh '''
             pkill -f "node app.js" || true
             npm test
           '''
-        }
       }
-      post {
-        always {
-          sh 'cat test-results.xml || true'
-          junit allowEmptyResults: true, testResults: '**/test-results.xml'
-        }
-      }
-    }
+    }  
+
+    //  stage('Code Coverage') {
+    //   steps {
+    //     withCredentials([usernamePassword(
+    //       credentialsId: 'mongo-db-credentials',
+    //       usernameVariable: 'MONGO_USERNAME',
+    //       passwordVariable: 'MONGO_PASSWORD'
+    //     )]) {
+    //       catchError(
+    //         buildResult: 'SUCCESS',
+    //         stageResult: 'UNSTABLE',
+    //         message: 'Coverage below threshold; will be fixed soon'
+    //       ) {
+    //         sh 'npm run coverage'
+    //       }
+    //     }
+    //   }
+    //   post {
+    //     always {
+    //       publishHTML([
+    //         allowMissing: true,
+    //         alwaysLinkToLastBuild: true,
+    //         keepAll: true,
+    //         reportDir: 'coverage/lcov-report',
+    //         reportFiles: 'index.html',
+    //         reportName: 'Code Coverage HTML Report'
+    //       ])
+    //     }
+    //   }
+    // }
 
      stage('Code Coverage') {
       steps {
-        withCredentials([usernamePassword(
-          credentialsId: 'mongo-db-credentials',
-          usernameVariable: 'MONGO_USERNAME',
-          passwordVariable: 'MONGO_PASSWORD'
-        )]) {
           catchError(
             buildResult: 'SUCCESS',
             stageResult: 'UNSTABLE',
@@ -109,22 +149,26 @@ stage('Dependency Scanning') {
           ) {
             sh 'npm run coverage'
           }
-        }
-      }
-      post {
-        always {
-          publishHTML([
-            allowMissing: true,
-            alwaysLinkToLastBuild: true,
-            keepAll: true,
-            reportDir: 'coverage/lcov-report',
-            reportFiles: 'index.html',
-            reportName: 'Code Coverage HTML Report'
-          ])
-        }
-      }
+       }
     }
 
+    post {
+      always {
+          # Unit Testing Stage
+            sh 'cat test-results.xml || true'
+            junit allowEmptyResults: true, testResults: '**/test-results.xml'
+        
+          # Code Coverage Stage
+            publishHTML([
+              allowMissing: true,
+              alwaysLinkToLastBuild: true,
+              keepAll: true,
+              reportDir: 'coverage/lcov-report',
+              reportFiles: 'index.html',
+              reportName: 'Code Coverage HTML Report'
+            ])
+        } //always end
+    } //post section end
     
   } //stages end
 }//pipleine end
