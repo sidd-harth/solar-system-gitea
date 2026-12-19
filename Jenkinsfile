@@ -150,19 +150,36 @@ stage('Dependency Scanning') {
        }
     }
 
+    // stage('SAST - SonarQube') {
+    //   steps {
+    //     sh 'echo $SONAR_SCANNER_HOME'
+    //     sh """
+    //       $SONAR_SCANNER_HOME/bin/sonar-scanner \
+    //           -Dsonar.token=8e1b0b0c93d8c154dd4ba75678cd64d4e4f8d9b6 \
+    //           -Dsonar.projectKey=test-azdn949-org_solar-system \
+    //           -Dsonar.organization=test-azdn949-org \
+    //           -Dsonar.sources=app.js \
+    //           -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+    //     """
+    //   }
+    // }
+
     stage('SAST - SonarQube') {
       steps {
-        sh 'echo $SONAR_SCANNER_HOME'
-        sh """
-          $SONAR_SCANNER_HOME/bin/sonar-scanner \
-              -Dsonar.token=8e1b0b0c93d8c154dd4ba75678cd64d4e4f8d9b6 \
-              -Dsonar.projectKey=test-azdn949-org_solar-system \
-              -Dsonar.organization=test-azdn949-org \
-              -Dsonar.sources=app.js \
-              -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
-        """
+          timeout(time: 60, unit: 'SECONDS') {
+              withSonarQubeEnv('sonar-qube-server') {
+                  sh '''
+                       $SONAR_SCANNER_HOME/bin/sonar-scanner \
+                          -Dsonar.projectKey=test-azdn949-org_solar-system \
+                          -Dsonar.organization=test-azdn949-org \
+                          -Dsonar.sources=app.js \
+                          -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+                  '''
+              }
+          }
+          waitForQualityGate abortPipeline: true
       }
-    }
+  }
 
     
   } //stages end
