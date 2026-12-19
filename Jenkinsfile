@@ -11,7 +11,7 @@ pipeline {
      MONGO_USERNAME = credentials('mongo-db-username')
      MONGO_PASSWORD = credentials('mongo-db-password')
      SONAR_SCANNER_HOME = tool 'sonarqube-scanner'
-     SONAR_SCANNER_OPTS = "-Xmx384m"
+     SONAR_SCANNER_OPTS = "-Xmx256m -XX:MaxMetaspaceSize=128m"
   }
 
   stages {
@@ -163,7 +163,9 @@ stage('Dependency Scanning') {
               -Dsonar.projectKey=test-azdn949-org_solar-system \
               -Dsonar.organization=test-azdn949-org \
               -Dsonar.sources=app.js,app-controller.js,app-test.js \
-              -Dsonar.javascript.node.maxspace=256
+              -Dsonar.javascript.node.maxspace=128 \
+              -Dsonar.sensor.cache.enable=false \
+              -Dsonar.nodejs.executable=/usr/bin/node
         """
       }
     }
