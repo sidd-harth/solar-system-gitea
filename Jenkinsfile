@@ -303,6 +303,14 @@ stage('Trivy Vulnerability Scanner') {
   }
 }
 
+   stage('Push Docker Image') {
+      steps {
+        withDockerRegistry(credentialsId: 'docker-hub-credentials', url: '') {
+          sh 'docker push azdn949/solar-system:$GIT_COMMIT'
+        }
+      }
+    } 
+
     
   } //stages end
 
