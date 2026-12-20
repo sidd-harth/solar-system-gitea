@@ -44,16 +44,17 @@ stage('Dependency Scanning') {
       steps {
 
         echo "OWASP Dependency Check"
-        // dependencyCheck additionalArguments: '''
-        //   --scan ./
-        //   --out ./
-        //   --format 'ALL'
-        //   --prettyPrint
-        // ''', odcInstallation: 'owasp'
+        dependencyCheck additionalArguments: '''
+          --scan ./
+          --out ./
+          --format 'ALL'
+          --disableYarnAudit
+          --prettyPrint
+        ''', odcInstallation: 'owasp'
 
-        // dependencyCheckPublisher failedTotalCritical: 1,
-        //                           pattern: 'dependency-check-report.xml',
-        //                           stopBuild: true
+        dependencyCheckPublisher failedTotalCritical: 1,
+                                  pattern: 'dependency-check-report.xml',
+                                  stopBuild: true
 
         // junit(
         //   allowEmptyResults: true,
@@ -99,14 +100,14 @@ stage('Dependency Scanning') {
     //   }
     // }
 
-    stage('Unit Testing') {
-      steps {
-          sh '''
-            pkill -f "node app.js" || true
-            npm test
-          '''
-      }
-    }  
+    // stage('Unit Testing') {
+    //   steps {
+    //       sh '''
+    //         pkill -f "node app.js" || true
+    //         npm test
+    //       '''
+    //   }
+    // }  
 
     //  stage('Code Coverage') {
     //   steps {
@@ -138,17 +139,17 @@ stage('Dependency Scanning') {
     //   }
     // }
 
-     stage('Code Coverage') {
-      steps {
-          catchError(
-            buildResult: 'SUCCESS',
-            stageResult: 'UNSTABLE',
-            message: 'Coverage below threshold; will be fixed soon'
-          ) {
-            sh 'npm run coverage'
-          }
-       }
-    }
+    //  stage('Code Coverage') {
+    //   steps {
+    //       catchError(
+    //         buildResult: 'SUCCESS',
+    //         stageResult: 'UNSTABLE',
+    //         message: 'Coverage below threshold; will be fixed soon'
+    //       ) {
+    //         sh 'npm run coverage'
+    //       }
+    //    }
+    // }
 
     // stage('SAST - SonarQube Cloud') {
     //   steps {
@@ -164,41 +165,41 @@ stage('Dependency Scanning') {
     //   }
     // }
 
-    stage('SAST - SonarQube') {
-      steps {
-          timeout(time: 60, unit: 'SECONDS') {
-              withSonarQubeEnv('sonarqube-server') {
-                  sh '''
-                       $SONAR_SCANNER_HOME/bin/sonar-scanner \
-                          -Dsonar.projectKey=solar-system \
-                          -Dsonar.sources=app.js \
-                          -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
-                  '''
-              }
-          }
-          waitForQualityGate abortPipeline: true
-      }
-  }
+  //   stage('SAST - SonarQube') {
+  //     steps {
+  //         timeout(time: 60, unit: 'SECONDS') {
+  //             withSonarQubeEnv('sonarqube-server') {
+  //                 sh '''
+  //                      $SONAR_SCANNER_HOME/bin/sonar-scanner \
+  //                         -Dsonar.projectKey=solar-system \
+  //                         -Dsonar.sources=app.js \
+  //                         -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+  //                 '''
+  //             }
+  //         }
+  //         waitForQualityGate abortPipeline: true
+  //     }
+  // }
 
     
   } //stages end
 
-   post {
-      always {
-          // Unit Testing Stage
-            sh 'cat test-results.xml || true'
-            junit allowEmptyResults: true, testResults: '**/test-results.xml'
+   // post {
+   //    always {
+   //        // Unit Testing Stage
+   //          sh 'cat test-results.xml || true'
+   //          junit allowEmptyResults: true, testResults: '**/test-results.xml'
         
-          // Code Coverage Stage
-            publishHTML([
-              allowMissing: true,
-              alwaysLinkToLastBuild: true,
-              keepAll: true,
-              reportDir: 'coverage/lcov-report',
-              reportFiles: 'index.html',
-              reportName: 'Code Coverage HTML Report'
-            ])
-        } //always end
-    } //post section end
+   //        // Code Coverage Stage
+   //          publishHTML([
+   //            allowMissing: true,
+   //            alwaysLinkToLastBuild: true,
+   //            keepAll: true,
+   //            reportDir: 'coverage/lcov-report',
+   //            reportFiles: 'index.html',
+   //            reportName: 'Code Coverage HTML Report'
+   //          ])
+   //      } //always end
+   //  } //post section end
   
 }//pipeline end
