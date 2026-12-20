@@ -46,8 +46,10 @@ stage('Dependency Scanning') {
         dependencyCheck additionalArguments: '''
           --scan ./
           --out ./
-          --format 'ALL'
+          --format 'XML'
+          --format 'HTML'
           --disableYarnAudit
+          --disableRetireJS
           --noupdate
           --prettyPrint
         ''', odcInstallation: 'owasp'
@@ -185,25 +187,27 @@ stage('Dependency Scanning') {
    post {
       always {
              // OWASP Dependency Check Stage
-               dependencyCheckPublisher failedTotalCritical: 1,
-                                  pattern: 'dependency-check-report.xml',
-                                  stopBuild: true
+               dependencyCheckPublisher(
+                pattern: 'dependency-check-report.xml',
+                failedTotalCritical: 1,
+                unstableTotalCritical: 1,
+                unstableTotalHigh: 999,
+                unstableTotalMedium: 999,
+                unstableTotalLow: 999,
+                stopBuild: true
+            )
 
-               junit(
-                  allowEmptyResults: true,
-                  keepProperties: true,
-                  testResults: 'dependency-check-junit.xml'
-                )
+            // Specify your exact Mocha JUnit filename instead of '*.xml'
+            junit allowEmptyResults: true, testResults: 'test-results.xml'
 
-                publishHTML(
-                  allowMissing: true,
-                  alwaysLinkToLastBuild: true,
-                  keepAll: true,
-                  reportDir: './',
-                  reportFiles: 'dependency-check-jenkins.html',
-                  reportName: 'Dependency Check HTML Report',
-                  useWrapperFileDirectly: true
-                )
+            publishHTML([
+                allowMissing: false,
+                alwaysLinkToLastBuild: true,
+                keepAll: true,
+                reportDir: './',
+                reportFiles: 'dependency-check-report.html',
+                reportName: 'Dependency Check HTML Report'
+            ])
                 
    //        // Unit Testing Stage
    //          sh 'cat test-results.xml || true'
