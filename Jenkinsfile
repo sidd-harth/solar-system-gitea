@@ -49,7 +49,6 @@ stage('Dependency Scanning') {
           --format 'XML'
           --format 'HTML'
           --disableYarnAudit
-          --disableRetireJS
           --noupdate
           --prettyPrint
         ''', odcInstallation: 'owasp'
