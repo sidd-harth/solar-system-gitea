@@ -42,35 +42,15 @@ stage('Dependency Scanning') {
 
     stage('OWASP Dependency Check') {
       steps {
-
         echo "OWASP Dependency Check"
         dependencyCheck additionalArguments: '''
           --scan ./
           --out ./
           --format 'ALL'
           --disableYarnAudit
+          --noupdate
           --prettyPrint
         ''', odcInstallation: 'owasp'
-
-        dependencyCheckPublisher failedTotalCritical: 1,
-                                  pattern: 'dependency-check-report.xml',
-                                  stopBuild: true
-
-        // junit(
-        //   allowEmptyResults: true,
-        //   keepProperties: true,
-        //   testResults: 'dependency-check-junit.xml'
-        // )
-
-        // publishHTML(
-        //   allowMissing: true,
-        //   alwaysLinkToLastBuild: true,
-        //   keepAll: true,
-        //   reportDir: './',
-        //   reportFiles: 'dependency-check-jenkins.html',
-        //   reportName: 'Dependency Check HTML Report',
-        //   useWrapperFileDirectly: true
-        // )
         }
      }
 
@@ -184,8 +164,29 @@ stage('Dependency Scanning') {
     
   } //stages end
 
-   // post {
-   //    always {
+   post {
+      always {
+             // OWASP Dependency Check Stage
+               dependencyCheckPublisher failedTotalCritical: 1,
+                                  pattern: 'dependency-check-report.xml',
+                                  stopBuild: true
+
+               junit(
+                  allowEmptyResults: true,
+                  keepProperties: true,
+                  testResults: 'dependency-check-junit.xml'
+                )
+
+                publishHTML(
+                  allowMissing: true,
+                  alwaysLinkToLastBuild: true,
+                  keepAll: true,
+                  reportDir: './',
+                  reportFiles: 'dependency-check-jenkins.html',
+                  reportName: 'Dependency Check HTML Report',
+                  useWrapperFileDirectly: true
+                )
+                
    //        // Unit Testing Stage
    //          sh 'cat test-results.xml || true'
    //          junit allowEmptyResults: true, testResults: '**/test-results.xml'
@@ -199,7 +200,7 @@ stage('Dependency Scanning') {
    //            reportFiles: 'index.html',
    //            reportName: 'Code Coverage HTML Report'
    //          ])
-   //      } //always end
-   //  } //post section end
+        } //always end
+    } //post section end
   
 }//pipeline end
