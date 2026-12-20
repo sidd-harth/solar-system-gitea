@@ -191,62 +191,60 @@ stage('Dependency Scanning') {
           }
       }
 
-  stage('Trivy Vulnerability Scanner') {
-      steps {
-        // Medium/Low scan does not fail build
-        sh '''
-          trivy image azdn949/solar-system:$GIT_COMMIT \
-            --severity LOW,MEDIUM,HIGH \
-            --exit-code 0 \
-            --quiet \
-            --format json -o trivy-image-medium.json
+stage('Trivy Vulnerability Scanner') {
+  steps {
+    sh '''
+      # 1. Run a single JSON scan for all target severities
+      trivy image azdn949/solar-system:$GIT_COMMIT \
+        --severity LOW,MEDIUM,HIGH,CRITICAL \
+        --exit-code 0 \
+        --quiet \
+        --format json -o trivy-image-medium.json
 
-          # Critical scan fails on findings
-          trivy image azdn949/solar-system:$GIT_COMMIT \
-            --severity CRITICAL \
-            --exit-code 1 \
-            --quiet \
-            --format json -o trivy-image-critical.json
-        '''
-      }
-      post {
-        always {
-          // Convert JSON to HTML and JUnit XML
-          sh '''
-            trivy convert --format template \
-              --template "/usr/local/share/trivy/templates/html.tpl" \
-              --output trivy-image-medium.html trivy-image-medium.json
+      # 2. Fail the build if any CRITICAL vulnerabilities exist
+      trivy convert \
+        --severity CRITICAL \
+        --exit-code 1 \
+        --format json trivy-image-critical.json
+    '''
+  }
+  post {
+    always {
+      // Note the '@' prefix before every template path
+      sh '''
+        trivy convert --severity LOW,MEDIUM,HIGH --format template \
+          --template "@/usr/local/share/trivy/templates/html.tpl" \
+          --output trivy-image-medium.html trivy-image-medium.json
 
-            trivy convert --format template \
-              --template "/usr/local/share/trivy/templates/html.tpl" \
-              --output trivy-image-critical.html trivy-image-critical.json
+        trivy convert --severity CRITICAL --format template \
+          --template "@/usr/local/share/trivy/templates/html.tpl" \
+          --output trivy-image-critical.html trivy-image-critical.json
 
-            trivy convert --format template \
-              --template "/usr/local/share/trivy/templates/junit.tpl" \
-              --output trivy-image-medium.xml trivy-image-medium.json
+        trivy convert --severity LOW,MEDIUM,HIGH --format template \
+          --template "@/usr/local/share/trivy/templates/junit.tpl" \
+          --output trivy-image-medium.xml trivy-image-medium.json
 
-            trivy convert --format template \
-              --template "/usr/local/share/trivy/templates/junit.tpl" \
-              --output trivy-image-critical.xml trivy-image-critical.json
-          '''
+        trivy convert --severity CRITICAL --format template \
+          --template "@/usr/local/share/trivy/templates/junit.tpl" \
+          --output trivy-image-critical.xml trivy-image-critical.json
+      '''
 
-          // Publish JUnit test reports
-          junit allowEmptyResults: true, testResults: 'trivy-image-*.xml'
+      junit allowEmptyResults: true, testResults: 'trivy-image-critical.xml'
+      junit allowEmptyResults: true, testResults: 'trivy-image-medium.xml'
 
-          // Publish HTML vulnerability reports
-          publishHTML([
-            allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
-            reportDir: '.', reportFiles: 'trivy-image-critical.html',
-            reportName: 'Critical Vulnerabilities', useWrapperFileDirectly: true
-          ])
-          publishHTML([
-            allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
-            reportDir: '.', reportFiles: 'trivy-image-medium.html',
-            reportName: 'Medium/Low Vulnerabilities', useWrapperFileDirectly: true
-          ])
-        }
-      }
+      publishHTML([
+        allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
+        reportDir: '.', reportFiles: 'trivy-image-critical.html',
+        reportName: 'Critical Vulnerabilities', useWrapperFileDirectly: true
+      ])
+      publishHTML([
+        allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
+        reportDir: '.', reportFiles: 'trivy-image-medium.html',
+        reportName: 'Medium/Low Vulnerabilities', useWrapperFileDirectly: true
+      ])
     }
+  }
+}
 
     
   } //stages end
