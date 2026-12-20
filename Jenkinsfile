@@ -40,19 +40,37 @@ stage('Dependency Scanning') {
       }
     }
 
-    stage('OWASP Dependency Check') {
-      steps {
-        echo "OWASP Dependency Check"
-        dependencyCheck additionalArguments: '''
-          --scan ./
-          --out ./
-          --format 'ALL'
-          --disableYarnAudit
-          --noupdate
-          --prettyPrint
-        ''', odcInstallation: 'owasp'
-        }
-     }
+    // stage('OWASP Dependency Check without API key') {
+    //   steps {
+    //     echo "OWASP Dependency Check"
+    //     dependencyCheck additionalArguments: '''
+    //       --scan ./
+    //       --out ./
+    //       --format 'ALL'
+    //       --disableYarnAudit
+    //       --noupdate
+    //       --prettyPrint
+    //     ''', odcInstallation: 'owasp'
+    //     }
+    //  }
+
+  stage('OWASP Dependency Check') {
+    environment {
+        NVD_API_KEY = credentials('nvd-api-key')
+    }
+    steps {
+        dependencyCheck additionalArguments: """
+            --scan './'
+            --out './'
+            --format 'ALL'
+            --nvdApiKey ${NVD_API_KEY}
+            --nvdValidForHours 48
+            --disableYarnAudit
+            --prettyPrint
+        """, odcInstallation: 'owasp'
+    }
+}
+    
 
     } //paralle stage end
   } //stage Dependency Scanning end
