@@ -191,22 +191,78 @@ stage('Dependency Scanning') {
           }
       }
 
+// stage('Trivy Vulnerability Scanner') {
+//   steps {
+//     sh '''
+//       # 1. Run a single JSON scan for all target severities
+//       trivy image azdn949/solar-system:$GIT_COMMIT \
+//         --severity LOW,MEDIUM,HIGH \
+//         --exit-code 0 \
+//         --quiet \
+//         --format json -o trivy-image-medium.json
+
+//       # 2. Fail the build if any CRITICAL vulnerabilities exist
+//       trivy image azdn949/solar-system:$GIT_COMMIT \
+//         --severity CRITICAL \
+//         --exit-code 1 \
+//         --quiet \
+//         --format json -o trivy-image-critical.json   
+//     '''
+//   }
+//   post {
+//     always {
+//       // Note the '@' prefix before every template path
+//       sh '''
+//         trivy convert --severity LOW,MEDIUM,HIGH --format template \
+//           --template "@/usr/local/share/trivy/templates/html.tpl" \
+//           --output trivy-image-medium.html trivy-image-medium.json
+
+//         trivy convert --severity CRITICAL --format template \
+//           --template "@/usr/local/share/trivy/templates/html.tpl" \
+//           --output trivy-image-critical.html trivy-image-critical.json
+
+//         trivy convert --severity LOW,MEDIUM,HIGH --format template \
+//           --template "@/usr/local/share/trivy/templates/junit.tpl" \
+//           --output trivy-image-medium.xml trivy-image-medium.json
+
+//         trivy convert --severity CRITICAL --format template \
+//           --template "@/usr/local/share/trivy/templates/junit.tpl" \
+//           --output trivy-image-critical.xml trivy-image-critical.json
+//       '''
+
+//       junit allowEmptyResults: true, testResults: 'trivy-image-critical.xml'
+//       junit allowEmptyResults: true, testResults: 'trivy-image-medium.xml'
+
+//       publishHTML([
+//         allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
+//         reportDir: '.', reportFiles: 'trivy-image-critical.html',
+//         reportName: 'Critical Vulnerabilities', useWrapperFileDirectly: true
+//       ])
+//       publishHTML([
+//         allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
+//         reportDir: '.', reportFiles: 'trivy-image-medium.html',
+//         reportName: 'Medium/Low Vulnerabilities', useWrapperFileDirectly: true
+//       ])
+//     }
+//   }
+// }
+
 stage('Trivy Vulnerability Scanner') {
   steps {
     sh '''
       # 1. Run a single JSON scan for all target severities
       trivy image azdn949/solar-system:$GIT_COMMIT \
-        --severity LOW,MEDIUM,HIGH \
+        --severity LOW,MEDIUM,HIGH,CRITICAL \
         --exit-code 0 \
         --quiet \
-        --format json -o trivy-image-medium.json
+        --format json -o trivy-image-all.json
 
       # 2. Fail the build if any CRITICAL vulnerabilities exist
-      trivy image azdn949/solar-system:$GIT_COMMIT \
+      trivy convert \
         --severity CRITICAL \
         --exit-code 1 \
-        --quiet \
-        --format json -o trivy-image-critical.json   
+        --format table \
+        trivy-image-all.json
     '''
   }
   post {
@@ -215,19 +271,19 @@ stage('Trivy Vulnerability Scanner') {
       sh '''
         trivy convert --severity LOW,MEDIUM,HIGH --format template \
           --template "@/usr/local/share/trivy/templates/html.tpl" \
-          --output trivy-image-medium.html trivy-image-medium.json
+          --output trivy-image-medium.html trivy-image-all.json
 
         trivy convert --severity CRITICAL --format template \
           --template "@/usr/local/share/trivy/templates/html.tpl" \
-          --output trivy-image-critical.html trivy-image-critical.json
+          --output trivy-image-critical.html trivy-image-all.json
 
         trivy convert --severity LOW,MEDIUM,HIGH --format template \
           --template "@/usr/local/share/trivy/templates/junit.tpl" \
-          --output trivy-image-medium.xml trivy-image-medium.json
+          --output trivy-image-medium.xml trivy-image-all.json
 
         trivy convert --severity CRITICAL --format template \
           --template "@/usr/local/share/trivy/templates/junit.tpl" \
-          --output trivy-image-critical.xml trivy-image-critical.json
+          --output trivy-image-critical.xml trivy-image-all.json
       '''
 
       junit allowEmptyResults: true, testResults: 'trivy-image-critical.xml'
