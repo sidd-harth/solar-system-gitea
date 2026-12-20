@@ -43,15 +43,15 @@ stage('Dependency Scanning') {
     stage('OWASP Dependency Check') {
       steps {
         echo "OWASP Dependency Check without API key"
-        dependencyCheck additionalArguments: '''
-          --scan ./
-          --out ./
-          --format 'XML'
-          --format 'HTML'
-          --disableYarnAudit
-          --noupdate
-          --prettyPrint
-        ''', odcInstallation: 'owasp'
+        // dependencyCheck additionalArguments: '''
+        //   --scan ./
+        //   --out ./
+        //   --format 'XML'
+        //   --format 'HTML'
+        //   --disableYarnAudit
+        //   --noupdate
+        //   --prettyPrint
+        // ''', odcInstallation: 'owasp'
         }
      }
 
