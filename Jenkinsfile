@@ -172,6 +172,7 @@ stage('Dependency Scanning') {
                        $SONAR_SCANNER_HOME/bin/sonar-scanner \
                           -Dsonar.projectKey=solar-system \
                           -Dsonar.sources=app.js \
+                          -Dsonar.tests=test \
                           -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
                   '''
               }
