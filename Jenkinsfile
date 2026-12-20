@@ -40,9 +40,9 @@ stage('Dependency Scanning') {
       }
     }
 
-    stage('OWASP Dependency Check without API key') {
+    stage('OWASP Dependency Check) {
       steps {
-        echo "OWASP Dependency Check"
+        echo "OWASP Dependency Check without API key"
         dependencyCheck additionalArguments: '''
           --scan ./
           --out ./
@@ -60,6 +60,7 @@ stage('Dependency Scanning') {
 //         NVD_API_KEY = credentials('nvd-api-key')
 //     }
 //     steps {
+//         echo "OWASP Dependency Check"
 //         dependencyCheck additionalArguments: """
 //             --scan './'
 //             --out './'
@@ -99,14 +100,14 @@ stage('Dependency Scanning') {
     //   }
     // }
 
-    // stage('Unit Testing') {
-    //   steps {
-    //       sh '''
-    //         pkill -f "node app.js" || true
-    //         npm test
-    //       '''
-    //   }
-    // }  
+    stage('Unit Testing') {
+      steps {
+          sh '''
+            pkill -f "node app.js" || true
+            npm test
+          '''
+      }
+    }  
 
     //  stage('Code Coverage') {
     //   steps {
@@ -138,17 +139,17 @@ stage('Dependency Scanning') {
     //   }
     // }
 
-    //  stage('Code Coverage') {
-    //   steps {
-    //       catchError(
-    //         buildResult: 'SUCCESS',
-    //         stageResult: 'UNSTABLE',
-    //         message: 'Coverage below threshold; will be fixed soon'
-    //       ) {
-    //         sh 'npm run coverage'
-    //       }
-    //    }
-    // }
+     stage('Code Coverage') {
+      steps {
+          catchError(
+            buildResult: 'SUCCESS',
+            stageResult: 'UNSTABLE',
+            message: 'Coverage below threshold; will be fixed soon'
+          ) {
+            sh 'npm run coverage'
+          }
+       }
+    }
 
     // stage('SAST - SonarQube Cloud') {
     //   steps {
@@ -196,9 +197,6 @@ stage('Dependency Scanning') {
                 stopBuild: true
             )
 
-            // Specify your exact Mocha JUnit filename instead of '*.xml'
-            junit allowEmptyResults: true, testResults: 'test-results.xml'
-
             publishHTML([
                 allowMissing: false,
                 alwaysLinkToLastBuild: true,
@@ -208,19 +206,20 @@ stage('Dependency Scanning') {
                 reportName: 'Dependency Check HTML Report'
             ])
                 
-   //        // Unit Testing Stage
-   //          sh 'cat test-results.xml || true'
-   //          junit allowEmptyResults: true, testResults: '**/test-results.xml'
+          // Unit Testing Stage
+            sh 'cat test-results.xml || true'
+            junit allowEmptyResults: true, testResults: '**/test-results.xml'
         
-   //        // Code Coverage Stage
-   //          publishHTML([
-   //            allowMissing: true,
-   //            alwaysLinkToLastBuild: true,
-   //            keepAll: true,
-   //            reportDir: 'coverage/lcov-report',
-   //            reportFiles: 'index.html',
-   //            reportName: 'Code Coverage HTML Report'
-   //          ])
+          // Code Coverage Stage
+            publishHTML([
+              allowMissing: true,
+              alwaysLinkToLastBuild: true,
+              keepAll: true,
+              reportDir: 'coverage/lcov-report',
+              reportFiles: 'index.html',
+              reportName: 'Code Coverage HTML Report'
+            ])
+        
         } //always end
     } //post section end
   
