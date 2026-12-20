@@ -40,7 +40,7 @@ stage('Dependency Scanning') {
       }
     }
 
-    stage('OWASP Dependency Check) {
+    stage('OWASP Dependency Check') {
       steps {
         echo "OWASP Dependency Check without API key"
         dependencyCheck additionalArguments: '''
