@@ -10,7 +10,7 @@ pipeline {
      MONGO_DB_CREDS = credentials('mongo-db-credentials')
      MONGO_USERNAME = credentials('mongo-db-username')
      MONGO_PASSWORD = credentials('mongo-db-password')
-     SONAR_SCANNER_HOME = tool 'sonarqube-scanner'
+     // SONAR_SCANNER_HOME = tool 'sonarqube-scanner'
   }
 
   stages {
@@ -180,6 +180,16 @@ stage('Dependency Scanning') {
   //         waitForQualityGate abortPipeline: true
   //     }
   // }
+
+      stage('Build Docker Image') {
+          steps {
+              // Print all available environment variables
+              sh 'printenv'
+              
+              // Build and tag the Docker image
+              sh 'docker build -t azdn949/solar-system:$GIT_COMMIT .'
+          }
+      }
 
     
   } //stages end
