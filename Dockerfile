@@ -4,7 +4,8 @@ WORKDIR /usr/app
 
 COPY package*.json /usr/app/
 
-RUN npm install
+# Install exact production versions from package-lock.json and remove npm CLI to eliminate bundled tar/cross-spawn CVEs
+RUN npm ci --omit=dev && npm cache clean --force
 
 COPY . .
 
