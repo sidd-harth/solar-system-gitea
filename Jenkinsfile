@@ -170,8 +170,7 @@ stage('Dependency Scanning') {
               withSonarQubeEnv('sonarqube-server') {
                   sh '''
                        $SONAR_SCANNER_HOME/bin/sonar-scanner \
-                          -Dsonar.projectKey=test-azdn949-org_solar-system \
-                          -Dsonar.organization=test-azdn949-org \
+                          -Dsonar.projectKey=solar-system \
                           -Dsonar.sources=app.js \
                           -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
                   '''
