@@ -60,7 +60,7 @@ stage('Dependency Scanning') {
 //         NVD_API_KEY = credentials('nvd-api-key')
 //     }
 //     steps {
-//         echo "OWASP Dependency Check"
+//         echo "OWASP Dependency Check with API Key"
 //         dependencyCheck additionalArguments: """
 //             --scan './'
 //             --out './'
