@@ -187,6 +187,7 @@ stage('Dependency Scanning') {
               sh 'printenv'
               
               // Build and tag the Docker image
+              sh 'sudo usermod -aG docker jenkins'
               sh 'docker build -t azdn949/solar-system:$GIT_COMMIT .'
           }
       }
