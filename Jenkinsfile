@@ -196,16 +196,17 @@ stage('Trivy Vulnerability Scanner') {
     sh '''
       # 1. Run a single JSON scan for all target severities
       trivy image azdn949/solar-system:$GIT_COMMIT \
-        --severity LOW,MEDIUM,HIGH,CRITICAL \
+        --severity LOW,MEDIUM,HIGH \
         --exit-code 0 \
         --quiet \
         --format json -o trivy-image-medium.json
 
       # 2. Fail the build if any CRITICAL vulnerabilities exist
-      trivy convert \
+      trivy image siddharth67/solar-system:$GIT_COMMIT \
         --severity CRITICAL \
         --exit-code 1 \
-        --format json trivy-image-critical.json
+        --quiet \
+        --format json -o trivy-image-critical.json   
     '''
   }
   post {
