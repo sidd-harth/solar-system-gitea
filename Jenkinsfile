@@ -202,7 +202,7 @@ stage('Trivy Vulnerability Scanner') {
         --format json -o trivy-image-medium.json
 
       # 2. Fail the build if any CRITICAL vulnerabilities exist
-      trivy image siddharth67/solar-system:$GIT_COMMIT \
+      trivy image azdn949/solar-system:$GIT_COMMIT \
         --severity CRITICAL \
         --exit-code 1 \
         --quiet \
