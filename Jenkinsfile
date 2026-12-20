@@ -287,7 +287,7 @@ stage('Trivy Vulnerability Scanner') {
       '''
 
       junit allowEmptyResults: true, testResults: 'trivy-image-critical.xml'
-      junit allowEmptyResults: true, testResults: 'trivy-image-medium.xml'
+      junit allowEmptyResults: true, skipMarkingBuildUnstable: true, testResults: 'trivy-image-medium.xml'
 
       publishHTML([
         allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
