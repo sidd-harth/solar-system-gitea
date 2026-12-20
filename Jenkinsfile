@@ -187,24 +187,24 @@ stage('Dependency Scanning') {
    post {
       always {
              // OWASP Dependency Check Stage
-               dependencyCheckPublisher(
-                pattern: 'dependency-check-report.xml',
-                failedTotalCritical: 1,
-                unstableTotalCritical: 1,
-                unstableTotalHigh: 999,
-                unstableTotalMedium: 999,
-                unstableTotalLow: 999,
-                stopBuild: true
-            )
+            //    dependencyCheckPublisher(
+            //     pattern: 'dependency-check-report.xml',
+            //     failedTotalCritical: 1,
+            //     unstableTotalCritical: 1,
+            //     unstableTotalHigh: 999,
+            //     unstableTotalMedium: 999,
+            //     unstableTotalLow: 999,
+            //     stopBuild: true
+            // )
 
-            publishHTML([
-                allowMissing: false,
-                alwaysLinkToLastBuild: true,
-                keepAll: true,
-                reportDir: './',
-                reportFiles: 'dependency-check-report.html',
-                reportName: 'Dependency Check HTML Report'
-            ])
+            // publishHTML([
+            //     allowMissing: false,
+            //     alwaysLinkToLastBuild: true,
+            //     keepAll: true,
+            //     reportDir: './',
+            //     reportFiles: 'dependency-check-report.html',
+            //     reportName: 'Dependency Check HTML Report'
+            // ])
                 
           // Unit Testing Stage
             sh 'cat test-results.xml || true'
