@@ -329,7 +329,6 @@ stage('Trivy Vulnerability Scanner') {
             // ])
                 
           // Unit Testing Stage
-            sh 'cat test-results.xml || true'
             junit allowEmptyResults: true, testResults: '**/test-results.xml'
         
           // Code Coverage Stage
