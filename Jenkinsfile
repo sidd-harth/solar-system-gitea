@@ -11,6 +11,7 @@ pipeline {
      MONGO_USERNAME = credentials('mongo-db-username')
      MONGO_PASSWORD = credentials('mongo-db-password')
      // SONAR_SCANNER_HOME = tool 'sonarqube-scanner'
+     GIT_COMMIT_ID = "ece312ad2a236ac62e9b34d543bef4959575575b"
   }
 
   stages {
@@ -181,15 +182,15 @@ stage('Dependency Scanning') {
   //     }
   // }
 
-      stage('Build Docker Image') {
-          steps {
-              // Print all available environment variables
-              sh 'printenv'
+      // stage('Build Docker Image') {
+      //     steps {
+      //         // Print all available environment variables
+      //         //sh 'printenv'
               
-              // Build and tag the Docker image
-              sh 'docker build -t azdn949/solar-system:$GIT_COMMIT .'
-          }
-      }
+      //         // Build and tag the Docker image
+      //         sh 'docker build -t azdn949/solar-system:$GIT_COMMIT .'
+      //     }
+      // }
 
 // stage('Trivy Vulnerability Scanner') {
 //   steps {
@@ -247,14 +248,14 @@ stage('Dependency Scanning') {
 //   }
 // }
 
-   stage('Push Docker Image') {
-      steps {
-        withDockerRegistry(credentialsId: 'docker-hub-credentials', url: '') {
-          sh 'docker push azdn949/solar-system:$GIT_COMMIT'
-          sh 'docker rmi -f azdn949/solar-system:$GIT_COMMIT'
-        }
-      }
-    } 
+   // stage('Push Docker Image') {
+   //    steps {
+   //      withDockerRegistry(credentialsId: 'docker-hub-credentials', url: '') {
+   //        sh 'docker push azdn949/solar-system:$GIT_COMMIT'
+   //        sh 'docker rmi -f azdn949/solar-system:$GIT_COMMIT'
+   //      }
+   //    }
+   //  } 
 
     stage('Deploy - AWS EC2') {
       // when {
@@ -275,9 +276,10 @@ stage('Dependency Scanning') {
                     -e MONGO_URI=$MONGO_URI \
                     -e MONGO_USERNAME=$MONGO_USERNAME \
                     -e MONGO_PASSWORD=$MONGO_PASSWORD \
-                    -p 3001:3001 -d azdn949/solar-system:$GIT_COMMIT
+                    -p 3001:3001 -d azdn949/solar-system:$GIT_COMMIT_ID        
                   "
                   '''
+                   //Replace GIT_COMMIT_ID with GIT_COMMIT
               }
           }
        }
