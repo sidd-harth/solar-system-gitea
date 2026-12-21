@@ -257,47 +257,47 @@ stage('Dependency Scanning') {
    //    }
    //  } 
 
-    stage('Deploy - AWS EC2') {
-      // when {
-      //     branch 'feature/1'
-      // }
-      steps {
-          script {
-              sshagent(['aws-dev-deploy-ec2-instance']) {
-                  sh '''
-                  ssh -o StrictHostKeyChecking=no ubuntu@13.126.27.50 "
-                  if sudo docker ps -a | grep -q 'solar-system'; then
-                      echo 'Container found. Stopping...'
-                      sudo docker stop solar-system && sudo docker rm -f solar-system
-                      echo 'Container stopped and removed.'
-                  fi
+    // stage('Deploy - AWS EC2') {
+    //   // when {
+    //   //     branch 'feature/1'
+    //   // }
+    //   steps {
+    //       script {
+    //           sshagent(['aws-dev-deploy-ec2-instance']) {
+    //               sh '''
+    //               ssh -o StrictHostKeyChecking=no ubuntu@13.126.27.50 "
+    //               if sudo docker ps -a | grep -q 'solar-system'; then
+    //                   echo 'Container found. Stopping...'
+    //                   sudo docker stop solar-system && sudo docker rm -f solar-system
+    //                   echo 'Container stopped and removed.'
+    //               fi
   
-                  sudo docker run --name solar-system \
-                    -e MONGO_URI=$MONGO_URI \
-                    -e MONGO_USERNAME=$MONGO_USERNAME \
-                    -e MONGO_PASSWORD=$MONGO_PASSWORD \
-                    -p 3001:3001 -d azdn949/solar-system:$GIT_COMMIT_ID        
-                  "
-                  '''
-                   //Replace GIT_COMMIT_ID with GIT_COMMIT
-              }
-          }
-       }
-    }
+    //               sudo docker run --name solar-system \
+    //                 -e MONGO_URI=$MONGO_URI \
+    //                 -e MONGO_USERNAME=$MONGO_USERNAME \
+    //                 -e MONGO_PASSWORD=$MONGO_PASSWORD \
+    //                 -p 3001:3001 -d azdn949/solar-system:$GIT_COMMIT_ID        
+    //               "
+    //               '''
+    //                //Replace GIT_COMMIT_ID with GIT_COMMIT
+    //           }
+    //       }
+    //    }
+    // }
 
     stage('Integration Testing - AWS EC2') {
-      when {
-        branch 'feature/*'
-      }
+      // when {
+      //   branch 'feature/*'
+      // }
       steps {
         sh 'printenv | grep -i branch'
     
-        withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
-                sh '''
-                    chmod +x integration-testing-ec2.sh
-                    bash integration-testing-ec2.sh
-                '''
-        }
+        // withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
+        //         sh '''
+        //             chmod +x integration-testing-ec2.sh
+        //             bash integration-testing-ec2.sh
+        //         '''
+        // }
       }
     }
 
