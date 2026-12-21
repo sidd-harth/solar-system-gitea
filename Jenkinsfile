@@ -293,7 +293,10 @@ stage('Dependency Scanning') {
         sh 'printenv | grep -i branch'
     
         withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
-          sh 'bash integration-testing-ec2.sh'
+                sh '''
+                    chmod +x integration-testing-ec2.sh
+                    bash integration-testing-ec2.sh
+                '''
         }
       }
     }
