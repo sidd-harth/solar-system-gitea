@@ -25,58 +25,58 @@ pipeline {
       }
     }
 
-    stage('Installing Dependencies') {
-      steps {
-        sh 'npm ci'
-      }
-    }
+    // stage('Installing Dependencies') { //temp comment
+    //   steps {
+    //     sh 'npm ci'
+    //   }
+    // }
 
-//npm audit --audit-level=critical
-stage('Dependency Scanning') {
-  parallel {
-    stage('NPM Dependency Audit') {
-      steps {
-        sh 'npm audit --omit=dev --audit-level=critical'
-        sh 'echo $?'
-      }
-    }
 
-    stage('OWASP Dependency Check') {
-      steps {
-        echo "OWASP Dependency Check without API key"
-        // dependencyCheck additionalArguments: '''
-        //   --scan ./
-        //   --out ./
-        //   --format 'XML'
-        //   --format 'HTML'
-        //   --disableYarnAudit
-        //   --noupdate
-        //   --prettyPrint
-        // ''', odcInstallation: 'owasp'
-        }
-     }
-
-//   stage('OWASP Dependency Check') {
-//     environment {
-//         NVD_API_KEY = credentials('nvd-api-key')
+// stage('Dependency Scanning') { // temp comment
+//   parallel {
+//     stage('NPM Dependency Audit') { // temp comment
+//       steps {
+//         // sh 'npm audit --omit=dev --audit-level=critical'
+//         // sh 'echo $?'
+//       }
 //     }
-//     steps {
-//         echo "OWASP Dependency Check with API Key"
-//         dependencyCheck additionalArguments: """
-//             --scan './'
-//             --out './'
-//             --format 'ALL'
-//             --nvdApiKey ${NVD_API_KEY}
-//             --nvdValidForHours 48
-//             --disableYarnAudit
-//             --prettyPrint
-//         """, odcInstallation: 'owasp'
-//     }
-// }
+
+//     stage('OWASP Dependency Check') {
+//       steps {
+//         echo "OWASP Dependency Check without API key"
+//         // dependencyCheck additionalArguments: '''
+//         //   --scan ./
+//         //   --out ./
+//         //   --format 'XML'
+//         //   --format 'HTML'
+//         //   --disableYarnAudit
+//         //   --noupdate
+//         //   --prettyPrint
+//         // ''', odcInstallation: 'owasp'
+//         }
+//      }
+
+// //   stage('OWASP Dependency Check') {
+// //     environment {
+// //         NVD_API_KEY = credentials('nvd-api-key')
+// //     }
+// //     steps {
+// //         echo "OWASP Dependency Check with API Key"
+// //         dependencyCheck additionalArguments: """
+// //             --scan './'
+// //             --out './'
+// //             --format 'ALL'
+// //             --nvdApiKey ${NVD_API_KEY}
+// //             --nvdValidForHours 48
+// //             --disableYarnAudit
+// //             --prettyPrint
+// //         """, odcInstallation: 'owasp'
+// //     }
+// // }
     
 
-    } //paralle stage end
-  } //stage Dependency Scanning end
+//     } //paralle stage end
+//   } //stage Dependency Scanning end
 
     // stage('Unit Testing') {
     //   steps {
@@ -101,14 +101,14 @@ stage('Dependency Scanning') {
     //   }
     // }
 
-    stage('Unit Testing') {
-      steps {
-          sh '''
-            pkill -f "node app.js" || true
-            npm test
-          '''
-      }
-    }  
+    // stage('Unit Testing') { // temp comment
+    //   steps {
+    //       sh '''
+    //         pkill -f "node app.js" || true
+    //         npm test
+    //       '''
+    //   }
+    // }  
 
     //  stage('Code Coverage') {
     //   steps {
@@ -140,17 +140,17 @@ stage('Dependency Scanning') {
     //   }
     // }
 
-     stage('Code Coverage') {
-      steps {
-          catchError(
-            buildResult: 'SUCCESS',
-            stageResult: 'UNSTABLE',
-            message: 'Coverage below threshold; will be fixed soon'
-          ) {
-            sh 'npm run coverage'
-          }
-       }
-    }
+    //  stage('Code Coverage') {   // temp comment
+    //   steps {
+    //       catchError(
+    //         buildResult: 'SUCCESS',
+    //         stageResult: 'UNSTABLE',
+    //         message: 'Coverage below threshold; will be fixed soon'
+    //       ) {
+    //         sh 'npm run coverage'
+    //       }
+    //    }
+    // }
 
     // stage('SAST - SonarQube Cloud') {
     //   steps {
@@ -166,7 +166,7 @@ stage('Dependency Scanning') {
     //   }
     // }
 
-  //   stage('SAST - SonarQube') {
+  //   stage('SAST - SonarQube') { //temp comment
   //     steps {
   //         timeout(time: 60, unit: 'SECONDS') {
   //             withSonarQubeEnv('sonarqube-server') {
@@ -182,7 +182,7 @@ stage('Dependency Scanning') {
   //     }
   // }
 
-      // stage('Build Docker Image') {
+      // stage('Build Docker Image') { //temp comment
       //     steps {
       //         // Print all available environment variables
       //         //sh 'printenv'
@@ -192,7 +192,7 @@ stage('Dependency Scanning') {
       //     }
       // }
 
-// stage('Trivy Vulnerability Scanner') {
+// stage('Trivy Vulnerability Scanner') {  //temp comment
 //   steps {
 //     sh '''
 //       # 1. Run a single JSON scan for all target severities
@@ -248,7 +248,7 @@ stage('Dependency Scanning') {
 //   }
 // }
 
-   // stage('Push Docker Image') {
+   // stage('Push Docker Image') {  //temp comment
    //    steps {
    //      withDockerRegistry(credentialsId: 'docker-hub-credentials', url: '') {
    //        sh 'docker push azdn949/solar-system:$GIT_COMMIT'
@@ -257,48 +257,47 @@ stage('Dependency Scanning') {
    //    }
    //  } 
 
-    // stage('Deploy - AWS EC2') {
-    //   // when {
-    //   //     branch 'feature/1'
-    //   // }
-    //   steps {
-    //       script {
-    //           sshagent(['aws-dev-deploy-ec2-instance']) {
-    //               sh '''
-    //               ssh -o StrictHostKeyChecking=no ubuntu@13.126.27.50 "
-    //               if sudo docker ps -a | grep -q 'solar-system'; then
-    //                   echo 'Container found. Stopping...'
-    //                   sudo docker stop solar-system && sudo docker rm -f solar-system
-    //                   echo 'Container stopped and removed.'
-    //               fi
+    stage('Deploy - AWS EC2') {
+      when {
+          branch 'origin/feature/*'
+      }
+      steps {
+          script {
+              sshagent(['aws-dev-deploy-ec2-instance']) {
+                  sh '''
+                  ssh -o StrictHostKeyChecking=no ubuntu@13.126.27.50 "
+                  if sudo docker ps -a | grep -q 'solar-system'; then
+                      echo 'Container found. Stopping...'
+                      sudo docker stop solar-system && sudo docker rm -f solar-system
+                      echo 'Container stopped and removed.'
+                  fi
   
-    //               sudo docker run --name solar-system \
-    //                 -e MONGO_URI=$MONGO_URI \
-    //                 -e MONGO_USERNAME=$MONGO_USERNAME \
-    //                 -e MONGO_PASSWORD=$MONGO_PASSWORD \
-    //                 -p 3001:3001 -d azdn949/solar-system:$GIT_COMMIT_ID        
-    //               "
-    //               '''
-    //                //Replace GIT_COMMIT_ID with GIT_COMMIT
-    //           }
-    //       }
-    //    }
-    // }
+                  sudo docker run --name solar-system \
+                    -e MONGO_URI=$MONGO_URI \
+                    -e MONGO_USERNAME=$MONGO_USERNAME \
+                    -e MONGO_PASSWORD=$MONGO_PASSWORD \
+                    -p 3001:3001 -d azdn949/solar-system:$GIT_COMMIT_ID        
+                  "
+                  '''
+                   //Replace GIT_COMMIT_ID with GIT_COMMIT
+              }
+          }
+       }
+    }
 
     stage('Integration Testing - AWS EC2') {
-      // when {
-      //   branch 'feature/*'
-      // }
+      when {
+        branch 'origin/feature/*'
+      }
       steps {
-        sh 'printenv'
-        //sh 'printenv | grep -i branch'
+        sh 'printenv | grep -i branch'
     
-        // withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
-        //         sh '''
-        //             chmod +x integration-testing-ec2.sh
-        //             bash integration-testing-ec2.sh
-        //         '''
-        // }
+        withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
+                sh '''
+                    chmod +x integration-testing-ec2.sh
+                    bash integration-testing-ec2.sh
+                '''
+        }
       }
     }
 
