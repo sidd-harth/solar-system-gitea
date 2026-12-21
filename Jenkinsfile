@@ -265,7 +265,7 @@ stage('Dependency Scanning') {
           script {
               sshagent(['aws-dev-deploy-ec2-instance']) {
                   sh '''
-                  ssh -o StrictHostKeyChecking=no ubuntu@3.108.58.185 "
+                  ssh -o StrictHostKeyChecking=no ubuntu@13.126.27.50 "
                   if sudo docker ps -a | grep -q 'solar-system'; then
                       echo 'Container found. Stopping...'
                       sudo docker stop solar-system && sudo docker rm solar-system
@@ -283,6 +283,19 @@ stage('Dependency Scanning') {
               }
           }
        }
+    }
+
+    stage('Integration Testing - AWS EC2') {
+      when {
+        branch 'feature/*'
+      }
+      steps {
+        sh 'printenv | grep -i branch'
+    
+        withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
+          sh 'bash integration-testing-ec2.sh'
+        }
+      }
     }
 
     
