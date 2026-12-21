@@ -290,7 +290,8 @@ stage('Dependency Scanning') {
       //   branch 'feature/*'
       // }
       steps {
-        sh 'printenv | grep -i branch'
+        sh 'printenv'
+        //sh 'printenv | grep -i branch'
     
         // withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
         //         sh '''
