@@ -259,7 +259,9 @@ pipeline {
 
     stage('Deploy - AWS EC2') {
       when {
-          branch 'origin/feature/*'
+          expression {
+              return env.GIT_BRANCH ==~ /origin\/feature\/.*/
+          }
       }
       steps {
           script {
@@ -287,7 +289,9 @@ pipeline {
 
     stage('Integration Testing - AWS EC2') {
       when {
-        branch 'origin/feature/*'
+          expression {
+              return env.GIT_BRANCH ==~ /origin\/feature\/.*/
+          }
       }
       steps {
         sh 'printenv | grep -i branch'
