@@ -268,7 +268,7 @@ stage('Dependency Scanning') {
                   ssh -o StrictHostKeyChecking=no ubuntu@13.126.27.50 "
                   if sudo docker ps -a | grep -q 'solar-system'; then
                       echo 'Container found. Stopping...'
-                      sudo docker stop solar-system && sudo docker rm solar-system
+                      sudo docker stop solar-system && sudo docker rm -f solar-system
                       echo 'Container stopped and removed.'
                   fi
   
