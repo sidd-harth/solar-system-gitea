@@ -280,6 +280,7 @@ stage('Dependency Scanning') {
                   '''
               }
           }
+       }
     }
 
     
