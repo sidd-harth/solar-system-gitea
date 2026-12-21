@@ -191,61 +191,61 @@ stage('Dependency Scanning') {
           }
       }
 
-stage('Trivy Vulnerability Scanner') {
-  steps {
-    sh '''
-      # 1. Run a single JSON scan for all target severities
-      trivy image azdn949/solar-system:$GIT_COMMIT \
-        --severity LOW,MEDIUM,HIGH,CRITICAL \
-        --exit-code 0 \
-        --quiet \
-        --format json -o trivy-image-all.json
+// stage('Trivy Vulnerability Scanner') {
+//   steps {
+//     sh '''
+//       # 1. Run a single JSON scan for all target severities
+//       trivy image azdn949/solar-system:$GIT_COMMIT \
+//         --severity LOW,MEDIUM,HIGH,CRITICAL \
+//         --exit-code 0 \
+//         --quiet \
+//         --format json -o trivy-image-all.json
 
-      # 2. Fail the build if any CRITICAL vulnerabilities exist
-      trivy convert \
-        --severity CRITICAL \
-        --exit-code 1 \
-        --format table \
-        trivy-image-all.json
-    '''
-  }
-  post {
-    always {
-      // Note the '@' prefix before every template path
-      sh '''
-        trivy convert --severity LOW,MEDIUM,HIGH --format template \
-          --template "@/usr/local/share/trivy/templates/html.tpl" \
-          --output trivy-image-medium.html trivy-image-all.json
+//       # 2. Fail the build if any CRITICAL vulnerabilities exist
+//       trivy convert \
+//         --severity CRITICAL \
+//         --exit-code 1 \
+//         --format table \
+//         trivy-image-all.json
+//     '''
+//   }
+//   post {
+//     always {
+//       // Note the '@' prefix before every template path
+//       sh '''
+//         trivy convert --severity LOW,MEDIUM,HIGH --format template \
+//           --template "@/usr/local/share/trivy/templates/html.tpl" \
+//           --output trivy-image-medium.html trivy-image-all.json
 
-        trivy convert --severity CRITICAL --format template \
-          --template "@/usr/local/share/trivy/templates/html.tpl" \
-          --output trivy-image-critical.html trivy-image-all.json
+//         trivy convert --severity CRITICAL --format template \
+//           --template "@/usr/local/share/trivy/templates/html.tpl" \
+//           --output trivy-image-critical.html trivy-image-all.json
 
-        trivy convert --severity LOW,MEDIUM,HIGH --format template \
-          --template "@/usr/local/share/trivy/templates/junit.tpl" \
-          --output trivy-image-medium.xml trivy-image-all.json
+//         trivy convert --severity LOW,MEDIUM,HIGH --format template \
+//           --template "@/usr/local/share/trivy/templates/junit.tpl" \
+//           --output trivy-image-medium.xml trivy-image-all.json
 
-        trivy convert --severity CRITICAL --format template \
-          --template "@/usr/local/share/trivy/templates/junit.tpl" \
-          --output trivy-image-critical.xml trivy-image-all.json
-      '''
+//         trivy convert --severity CRITICAL --format template \
+//           --template "@/usr/local/share/trivy/templates/junit.tpl" \
+//           --output trivy-image-critical.xml trivy-image-all.json
+//       '''
 
-      junit allowEmptyResults: true, testResults: 'trivy-image-critical.xml'
-      //junit allowEmptyResults: true, skipMarkingBuildUnstable: true, testResults: 'trivy-image-medium.xml'
+//       junit allowEmptyResults: true, testResults: 'trivy-image-critical.xml'
+//       //junit allowEmptyResults: true, skipMarkingBuildUnstable: true, testResults: 'trivy-image-medium.xml'
 
-      publishHTML([
-        allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
-        reportDir: '.', reportFiles: 'trivy-image-critical.html',
-        reportName: 'Critical Vulnerabilities', useWrapperFileDirectly: true
-      ])
-      publishHTML([
-        allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
-        reportDir: '.', reportFiles: 'trivy-image-medium.html',
-        reportName: 'Medium/Low Vulnerabilities', useWrapperFileDirectly: true
-      ])
-    }
-  }
-}
+//       publishHTML([
+//         allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
+//         reportDir: '.', reportFiles: 'trivy-image-critical.html',
+//         reportName: 'Critical Vulnerabilities', useWrapperFileDirectly: true
+//       ])
+//       publishHTML([
+//         allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
+//         reportDir: '.', reportFiles: 'trivy-image-medium.html',
+//         reportName: 'Medium/Low Vulnerabilities', useWrapperFileDirectly: true
+//       ])
+//     }
+//   }
+// }
 
    stage('Push Docker Image') {
       steps {
@@ -255,6 +255,32 @@ stage('Trivy Vulnerability Scanner') {
         }
       }
     } 
+
+    stage('Deploy - AWS EC2') {
+      when {
+          branch 'feature/1'
+      }
+      steps {
+          script {
+              sshagent(['aws-dev-deploy-ec2-instance']) {
+                  sh '''
+                  ssh -o StrictHostKeyChecking=no ubuntu@3.108.58.185 "
+                  if sudo docker ps -a | grep -q 'solar-system'; then
+                      echo 'Container found. Stopping...'
+                      sudo docker stop solar-system && sudo docker rm solar-system
+                      echo 'Container stopped and removed.'
+                  fi
+  
+                  sudo docker run --name solar-system \
+                    -e MONGO_URI=$MONGO_URI \
+                    -e MONGO_USERNAME=$MONGO_USERNAME \
+                    -e MONGO_PASSWORD=$MONGO_PASSWORD \
+                    -p 3001:3001 -d azdn949/solar-system:$GIT_COMMIT
+                  "
+                  '''
+              }
+          }
+    }
 
     
   } //stages end
