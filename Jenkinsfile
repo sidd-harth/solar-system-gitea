@@ -341,20 +341,20 @@ pipeline {
             PR_TITLE = "PR $BUILD_ID - Updated Docker Image"
         }
         steps {
-              sh '''
-                  curl -sS -f -L \
-                    -X POST \
-                    -H "Accept: application/vnd.github+json" \
-                    -H "Authorization: Bearer $GITHUB_TOKEN" \
-                    -H "X-GitHub-Api-Version: 2022-11-28" \
-                    "https://github.com{REPO_OWNER}/${REPO_NAME}/pulls" \
-                       -d "{
+          sh '''
+              curl -sS -f -L \
+                -X POST \
+                -H "Accept: application/vnd.github+json" \
+                -H "Authorization: Bearer $GITHUB_TOKEN" \
+                -H "X-GitHub-Api-Version: 2022-11-28" \
+                "https://github.com{REPO_OWNER}/${REPO_NAME}/pulls" \
+                  -d "{
                             \\"title\\": \\"${PR_TITLE}\\",
                             \\"body\\": \\"Updated Docker image in deployment manifest\\",
                             \\"head\\": \\"${HEAD_BRANCH}\\",
                             \\"base\\": \\"${BASE_BRANCH}\\"
-                        }"
-               '''
+                    }"
+          '''
         }
     }
 
