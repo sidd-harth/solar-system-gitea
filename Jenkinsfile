@@ -11,7 +11,7 @@ pipeline {
      MONGO_USERNAME = credentials('mongo-db-username')
      MONGO_PASSWORD = credentials('mongo-db-password')
      // SONAR_SCANNER_HOME = tool 'sonarqube-scanner'
-     GIT_COMMIT_ID = "03815347acfdc5f41409d1d1dde3ad472bc31b89"  //  ece312ad2a236ac62e9b34d543bef4959575575b  
+     GIT_COMMIT_ID = "ece312ad2a236ac62e9b34d543bef4959575575b "  //  03815347acfdc5f41409d1d1dde3ad472bc31b89  
      GITHUB_TOKEN = credentials('github-token')
   }
 
