@@ -11,7 +11,7 @@ pipeline {
      MONGO_USERNAME = credentials('mongo-db-username')
      MONGO_PASSWORD = credentials('mongo-db-password')
      // SONAR_SCANNER_HOME = tool 'sonarqube-scanner'
-     GIT_COMMIT_ID = "03815347acfdc5f41409d1d1dde3ad472bc31b89"  //   ece312ad2a236ac62e9b34d543bef4959575575b
+     GIT_COMMIT_ID = "ece312ad2a236ac62e9b34d543bef4959575575b"  //    03815347acfdc5f41409d1d1dde3ad472bc31b89
      GITHUB_TOKEN = credentials('github-token')
   }
 
@@ -320,7 +320,8 @@ pipeline {
               git checkout main
               git checkout -b feature-$BUILD_ID
       
-              sed -i "s#image: .*#image: azdn949/solar-system:$GIT_COMMIT_ID$BUILD_ID#g" deployment.yml
+             // sed -i "s#image: .*#image: azdn949/solar-system:$GIT_COMMIT_ID$BUILD_ID#g" deployment.yml
+              sed -i "s#image: .*#image: azdn949/solar-system:$GIT_COMMIT_ID#g" deployment.yml
               git config user.email "azdn949@gmail.com"
               git config user.name "azdn949"
               git remote set-url origin https://$GITHUB_TOKEN@github.com/azdn949-org/solar-system-gitops-argocd.git
