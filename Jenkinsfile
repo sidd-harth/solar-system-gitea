@@ -332,7 +332,7 @@ pipeline {
         }
     }
 
-    stage('Create GitHub Pull Request') {
+    stage('K8S - Raise PR') {
         environment {
             REPO_OWNER = 'azdn949-org'
             REPO_NAME = 'solar-system-gitops-argocd'
