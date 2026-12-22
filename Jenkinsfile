@@ -334,27 +334,29 @@ pipeline {
 
     stage('K8S - Raise PR') {
         environment {
-            REPO_OWNER = 'azdn949-org'
-            REPO_NAME = 'solar-system-gitops-argocd'
-            HEAD_BRANCH = 'feature-$BUILD_ID'
+            REPO_OWNER  = 'azdn949-org'
+            REPO_NAME   = 'solar-system-gitops-argocd'
+            HEAD_BRANCH = "feature-${env.BUILD_ID}"
             BASE_BRANCH = 'main'
-            PR_TITLE = "PR $BUILD_ID - Updated Docker Image"
+            PR_TITLE    = "PR ${env.BUILD_ID} - Updated Docker Image"
         }
         steps {
-          sh '''
-              curl -L \
-                -X POST \
-                -H "Accept: application/vnd.github+json" \
-                -H "Authorization: Bearer $GITHUB_TOKEN" \
-                -H "X-GitHub-Api-Version: 2022-11-28" \
-                "https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/pulls" \
-                -d "{
-                    \"title\": \"${PR_TITLE}\",
-                    \"body\": \"Updated Docker image in deployment manifest\",
-                    \"head\": \"${HEAD_BRANCH}\",
-                    \"base\": \"${BASE_BRANCH}\"
-                }"
-          '''
+            sh '''
+                curl -sS -f -L \
+                  -X POST \
+                  -H "Accept: application/vnd.github+json" \
+                  -H "Authorization: Bearer $GITHUB_TOKEN" \
+                  -H "X-GitHub-Api-Version: 2022-11-28" \
+                  "https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/pulls" \
+                  --data-binary @- <<EOF
+                  {
+                    "title": "${PR_TITLE}",
+                    "body": "Updated Docker image in deployment manifest",
+                    "head": "${HEAD_BRANCH}",
+                    "base": "${BASE_BRANCH}"
+                  }
+                  EOF
+            '''
         }
     }
 
