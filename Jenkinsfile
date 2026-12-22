@@ -12,6 +12,7 @@ pipeline {
      MONGO_PASSWORD = credentials('mongo-db-password')
      // SONAR_SCANNER_HOME = tool 'sonarqube-scanner'
      GIT_COMMIT_ID = "ece312ad2a236ac62e9b34d543bef4959575575b"
+     GITHUB_TOKEN = credentials('github-token')
   }
 
   stages {
@@ -257,52 +258,78 @@ pipeline {
    //    }
    //  } 
 
-    stage('Deploy - AWS EC2') {
-      when {
-          expression {
-              return env.GIT_BRANCH ==~ /origin\/feature\/.*/
-          }
-      }
-      steps {
-          script {
-              sshagent(['aws-dev-deploy-ec2-instance']) {
-                  sh '''
-                  ssh -o StrictHostKeyChecking=no ubuntu@13.126.27.50 "
-                  if sudo docker ps -a | grep -q 'solar-system'; then
-                      echo 'Container found. Stopping...'
-                      sudo docker stop solar-system && sudo docker rm -f solar-system
-                      echo 'Container stopped and removed.'
-                  fi
+    // stage('Deploy - AWS EC2') { //temp comment
+    //   when {
+    //       expression {
+    //           return env.GIT_BRANCH ==~ /origin\/feature\/.*/
+    //       }
+    //   }
+    //   steps {
+    //       script {
+    //           sshagent(['aws-dev-deploy-ec2-instance']) {
+    //               sh '''
+    //               ssh -o StrictHostKeyChecking=no ubuntu@13.126.27.50 "
+    //               if sudo docker ps -a | grep -q 'solar-system'; then
+    //                   echo 'Container found. Stopping...'
+    //                   sudo docker stop solar-system && sudo docker rm -f solar-system
+    //                   echo 'Container stopped and removed.'
+    //               fi
   
-                  sudo docker run --name solar-system \
-                    -e MONGO_URI=$MONGO_URI \
-                    -e MONGO_USERNAME=$MONGO_USERNAME \
-                    -e MONGO_PASSWORD=$MONGO_PASSWORD \
-                    -p 3001:3001 -d azdn949/solar-system:$GIT_COMMIT_ID        
-                  "
-                  '''
-                   //Replace GIT_COMMIT_ID with GIT_COMMIT
-              }
-          }
-       }
-    }
+    //               sudo docker run --name solar-system \
+    //                 -e MONGO_URI=$MONGO_URI \
+    //                 -e MONGO_USERNAME=$MONGO_USERNAME \
+    //                 -e MONGO_PASSWORD=$MONGO_PASSWORD \
+    //                 -p 3001:3001 -d azdn949/solar-system:$GIT_COMMIT_ID        
+    //               "
+    //               '''
+    //                //Replace GIT_COMMIT_ID with GIT_COMMIT
+    //           }
+    //       }
+    //    }
+    // }
 
-    stage('Integration Testing - AWS EC2') {
-      when {
-          expression {
-              return env.GIT_BRANCH ==~ /origin\/feature\/.*/
-          }
-      }
-      steps {
-        sh 'printenv | grep -i branch'
+    // stage('Integration Testing - AWS EC2') {  //temp comment
+    //   when {
+    //       expression {
+    //           return env.GIT_BRANCH ==~ /origin\/feature\/.*/
+    //       }
+    //   }
+    //   steps {
+    //     sh 'printenv | grep -i branch'
     
-        withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
-                sh '''
-                    chmod +x integration-testing-ec2.sh
-                    bash integration-testing-ec2.sh
-                '''
+    //     withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
+    //             sh '''
+    //                 chmod +x integration-testing-ec2.sh
+    //                 bash integration-testing-ec2.sh
+    //             '''
+    //     }
+    //   }
+    // }
+
+    stage('K8S Update Image Tag') { // This stage will be get executed on the PR of the github repo app source code (solar-system) from feature to main
+        //when { branch 'PR*' }
+        steps {
+          script {
+            if (fileExists('solar-system-gitops-argocd')) {
+              sh 'rm -rf solar-system-gitops-argocd'
+            }
+          }
+          sh 'git clone -b main https://github.com/azdn949-org/solar-system-gitops-argocd.git'
+          dir('solar-system-gitops-argocd/kubernetes') {
+            sh '''
+              git checkout main
+              git checkout -b feature-$BUILD_ID
+      
+              sed -i "s#image: .*#image: azdn949/solar-system:$GIT_COMMIT#g" deployment.yml
+              git config user.email "azdn949@gmail.com"
+              git config user.name "azdn949"
+              git remote set-url https://$GITHUB_TOKEN@github.com/azdn949-org/solar-system-gitops-argocd.git
+              git add deployment.yml
+              git commit -m "Update Docker image to $GIT_COMMIT"
+              git push -u origin feature-$BUILD_ID
+            '''
+          }
         }
-      }
     }
 
     
