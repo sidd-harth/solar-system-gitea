@@ -332,6 +332,32 @@ pipeline {
         }
     }
 
+    stage('Create GitHub Pull Request') {
+        environment {
+            REPO_OWNER = 'azdn949-org'
+            REPO_NAME = 'solar-system-gitops-argocd'
+            HEAD_BRANCH = 'feature-$BUILD_ID'
+            BASE_BRANCH = 'main'
+            PR_TITLE = "PR $BUILD_ID - Updated Docker Image"
+        }
+        steps {
+              sh '''
+                  curl -sS -f -L \
+                    -X POST \
+                    -H "Accept: application/vnd.github+json" \
+                    -H "Authorization: Bearer $GITHUB_TOKEN" \
+                    -H "X-GitHub-Api-Version: 2022-11-28" \
+                    "https://github.com{REPO_OWNER}/${REPO_NAME}/pulls" \
+                       -d "{
+                            \\"title\\": \\"${PR_TITLE}\\",
+                            \\"body\\": \\"Updated Docker image in deployment manifest\\",
+                            \\"head\\": \\"${HEAD_BRANCH}\\",
+                            \\"base\\": \\"${BASE_BRANCH}\\"
+                        }"
+               '''
+        }
+    }
+
     
   } //stages end
 
