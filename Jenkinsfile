@@ -378,7 +378,7 @@ pipeline {
           chmod 777 $(pwd)
           docker run -v $(pwd):/zap/wrk/:rw \
             ghcr.io/zaproxy/zaproxy zap-api-scan.py \
-            -t http://65.0.32.62/:30001/api/docs/ \
+            -t http://65.0.32.62/:30001/api-docs/ \
             -f openapi \
             -r zap_report.html \
             -w zap_report.md \
