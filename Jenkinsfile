@@ -338,14 +338,14 @@ pipeline {
             REPO_NAME   = 'solar-system-gitops-argocd'
             HEAD_BRANCH = "feature-${env.BUILD_ID}"
             BASE_BRANCH = 'main'
-            PR_TITLE    = "PR ${env.BUILD_ID} - Updated Docker Image"
+            PR_TITLE    = "PR #${env.BUILD_ID} - Updated Docker Image"
         }
         steps {
             sh '''
                 JSON_PAYLOAD=$(printf '{"title":"%s","body":"Updated Docker image in deployment manifest","head":"%s","base":"%s"}' \
                   "$PR_TITLE" "$HEAD_BRANCH" "$BASE_BRANCH")
 
-                curl -sS -f -L \
+                curl -sS -f -L -o /dev/null \
                   -X POST \
                   -H "Accept: application/vnd.github+json" \
                   -H "Authorization: Bearer $GITHUB_TOKEN" \
