@@ -348,12 +348,12 @@ pipeline {
                 -H "Authorization: Bearer $GITHUB_TOKEN" \
                 -H "X-GitHub-Api-Version: 2022-11-28" \
                 "https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/pulls" \
-                  -d "{
-                            \\"title\\": \\"${PR_TITLE}\\",
-                            \\"body\\": \\"Updated Docker image in deployment manifest\\",
-                            \\"head\\": \\"${HEAD_BRANCH}\\",
-                            \\"base\\": \\"${BASE_BRANCH}\\"
-                    }"
+                -d "{
+                    \"title\": \"${PR_TITLE}\",
+                    \"body\": \"Updated Docker image in deployment manifest\",
+                    \"head\": \"${HEAD_BRANCH}\",
+                    \"base\": \"${BASE_BRANCH}\"
+                }"
           '''
         }
     }
