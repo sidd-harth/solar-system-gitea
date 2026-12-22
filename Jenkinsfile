@@ -333,6 +333,7 @@ pipeline {
     }    // sed -i "s#image: .*#image: azdn949/solar-system:$GIT_COMMIT_ID$BUILD_ID#g" deployment.yml
 
     stage('K8S - Raise PR') {
+        //when { branch 'PR*' }
         environment {
             REPO_OWNER  = 'azdn949-org'
             REPO_NAME   = 'solar-system-gitops-argocd'
@@ -354,6 +355,37 @@ pipeline {
                   -d "$JSON_PAYLOAD"
             '''
         }
+    }
+
+    stage('App Deployed?') {
+      // when {
+      //   branch 'PR*'
+      // }
+      steps {
+        timeout(time: 1, unit: 'DAYS') {
+          input message: 'Has the PR been merged and Argo CD synced?',
+                ok: 'Yes, proceed with DAST'
+        }
+      }
+    }
+
+    stage('DAST - OWASP ZAP') { // http://<K8S_IP>:30001/api/docs/ Here replace K8S_IP with k8s worker ip
+      // when {
+      //   branch 'PR*'
+      // }
+      steps {
+        sh '''
+          chmod 777 $(pwd)
+          docker run -v $(pwd):/zap/wrk/:rw \
+            ghcr.io/zaproxy/zaproxy zap-api-scan.py \
+            -t http://65.0.32.62/:30001/api/docs/ \
+            -f openapi \
+            -r zap_report.html \
+            -w zap_report.md \
+            -J zap_report.json \
+            -x zap_report.xml
+        '''
+      }
     }
 
     
