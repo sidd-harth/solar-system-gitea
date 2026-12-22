@@ -342,20 +342,16 @@ pipeline {
         }
         steps {
             sh '''
-                curl -L \
+                JSON_PAYLOAD=$(printf '{"title":"%s","body":"Updated Docker image in deployment manifest","head":"%s","base":"%s"}' \
+                  "$PR_TITLE" "$HEAD_BRANCH" "$BASE_BRANCH")
+
+                curl -sS -f -L \
                   -X POST \
                   -H "Accept: application/vnd.github+json" \
                   -H "Authorization: Bearer $GITHUB_TOKEN" \
                   -H "X-GitHub-Api-Version: 2022-11-28" \
                   "https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/pulls" \
-                  --data-binary @- <<EOF
-                  {
-                    "title": "${PR_TITLE}",
-                    "body": "Updated Docker image in deployment manifest",
-                    "head": "${HEAD_BRANCH}",
-                    "base": "${BASE_BRANCH}"
-                  }
-                  EOF
+                  -d "$JSON_PAYLOAD"
             '''
         }
     }
