@@ -325,7 +325,7 @@ pipeline {
               git config user.name "azdn949"
               git remote set-url origin https://$GITHUB_TOKEN@github.com/azdn949-org/solar-system-gitops-argocd.git
               git add deployment.yml
-              git commit -m "Update Docker image to $GIT_COMMIT"
+              git commit -m "Update Docker image to $GIT_COMMIT_ID"
               git push -u origin feature-$BUILD_ID
             '''
           }
