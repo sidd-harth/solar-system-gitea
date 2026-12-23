@@ -1,0 +1,3 @@
+100001	IGNORE	(Unexpected Content-Type on Swagger/404)
+90003	IGNORE	(SRI on external CDN assets)
+10099	IGNORE	(False positive SQL disclosure on 404 page)
