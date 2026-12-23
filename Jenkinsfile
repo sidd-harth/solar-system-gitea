@@ -416,7 +416,7 @@ pipeline {
           '''
           s3Upload(
             file: "reports-$BUILD_ID",
-            bucket: 'solar-system-jenkins-reports-bucket',
+            bucket: 'solar-system-jenkins-reports-buckket',
             path: "jenkins-$BUILD_ID/"
           )
         }
