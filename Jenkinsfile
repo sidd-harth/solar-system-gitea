@@ -369,7 +369,7 @@ pipeline {
     //   }
     // }
 
-    // stage('DAST - OWASP ZAP') { // http://<K8S_IP>:30001/api/docs/ Here replace K8S_IP with k8s worker ip   
+    // stage('DAST - OWASP ZAP') { // http://<K8S_IP>:30001/api/docs/ Here replace K8S_IP with k8s worker ip    //temp comment
     //   // when {
     //   //   branch 'PR*'
     //   // }
@@ -401,27 +401,45 @@ pipeline {
     //     }
     // }
 
-    stage('Upload - AWS S3') {
-      // when {
-      //   branch 'PR*'
-      // }
-      steps {
-        withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
-          sh '''
-            ls -ltr
-            mkdir reports-$BUILD_ID
-            cp -rf coverage/ reports-$BUILD_ID/
-            cp dependency* test-results.xml trivy*.* zap*.* reports-$BUILD_ID/
-            ls -ltr reports-$BUILD_ID/
-          '''
-          s3Upload(
-            file: "reports-$BUILD_ID",
-            bucket: 'solar-system-jenkins-reports-buckket',
-            path: "jenkins-$BUILD_ID/"
-          )
+    // stage('Upload - AWS S3') {    //temp comment
+    //   // when {
+    //   //   anyOf {
+    //   //     branch 'PR*'
+    //   //     branch 'main'
+    //   //   }
+        
+    //   // }
+    //   steps {
+    //     withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
+    //       sh '''
+    //         ls -ltr
+    //         mkdir reports-$BUILD_ID
+    //         cp -rf coverage/ reports-$BUILD_ID/
+    //         cp dependency* test-results.xml trivy*.* zap*.* reports-$BUILD_ID/
+    //         ls -ltr reports-$BUILD_ID/
+    //       '''
+    //       s3Upload(
+    //         file: "reports-$BUILD_ID",
+    //         bucket: 'solar-system-jenkins-reports-buckket',
+    //         path: "jenkins-$BUILD_ID/"
+    //       )
+    //     }
+    //   }
+    // }
+
+    stage('Deploy to Prod?') {
+        // when {
+        //     branch 'main'
+        // }
+        steps {
+            timeout(time: 1, unit: 'DAYS') {
+                input message: 'Deploy to Production?',
+                      ok: 'YES! Let us try this on Production',
+                      submitter: 'admin'
+            }
         }
-      }
     }
+
 
     
   } //stages end
