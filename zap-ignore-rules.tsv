@@ -1,3 +1,1 @@
-100001	IGNORE	(Unexpected Content-Type on Swagger/404)
-90003	IGNORE	(SRI on external CDN assets)
-10099	IGNORE	(False positive SQL disclosure on 404 page)
+100001	IGNORE	http://3.110.41.176:30001/api-docs/.*
