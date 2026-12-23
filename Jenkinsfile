@@ -387,6 +387,18 @@ pipeline {
             -c zap-ignore-rules.tsv
         '''
       }
+      post {
+        always {
+            publishHTML(
+                allowMissing: true,
+                alwaysLinkToLastBuild: true,
+                keepAll: true,
+                reportDir: './',
+                reportFiles: 'zap_report.html',
+                reportName: 'DAST - OWASP ZAP Report'
+                )
+            }
+        }
     }
 
     
