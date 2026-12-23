@@ -369,36 +369,58 @@ pipeline {
     //   }
     // }
 
-    stage('DAST - OWASP ZAP') { // http://<K8S_IP>:30001/api/docs/ Here replace K8S_IP with k8s worker ip   
+    // stage('DAST - OWASP ZAP') { // http://<K8S_IP>:30001/api/docs/ Here replace K8S_IP with k8s worker ip   
+    //   // when {
+    //   //   branch 'PR*'
+    //   // }
+    //   steps {
+    //     sh '''
+    //       chmod 777 $(pwd)
+    //       docker run -v $(pwd):/zap/wrk/:rw \
+    //         ghcr.io/zaproxy/zaproxy zap-api-scan.py \
+    //         -t http://3.110.41.176:30001/api-docs/ \
+    //         -f openapi \
+    //         -r zap_report.html \
+    //         -w zap_report.md \
+    //         -J zap_report.json \
+    //         -x zap_report.xml \
+    //         -c zap-ignore-rules.tsv
+    //     '''
+    //   }
+    //   post {
+    //     always {
+    //         publishHTML(
+    //             allowMissing: true,
+    //             alwaysLinkToLastBuild: true,
+    //             keepAll: true,
+    //             reportDir: './',
+    //             reportFiles: 'zap_report.html',
+    //             reportName: 'DAST - OWASP ZAP Report'
+    //             )
+    //         }
+    //     }
+    // }
+
+    stage('Upload - AWS S3') {
       // when {
       //   branch 'PR*'
       // }
       steps {
-        sh '''
-          chmod 777 $(pwd)
-          docker run -v $(pwd):/zap/wrk/:rw \
-            ghcr.io/zaproxy/zaproxy zap-api-scan.py \
-            -t http://3.110.41.176:30001/api-docs/ \
-            -f openapi \
-            -r zap_report.html \
-            -w zap_report.md \
-            -J zap_report.json \
-            -x zap_report.xml \
-            -c zap-ignore-rules.tsv
-        '''
-      }
-      post {
-        always {
-            publishHTML(
-                allowMissing: true,
-                alwaysLinkToLastBuild: true,
-                keepAll: true,
-                reportDir: './',
-                reportFiles: 'zap_report.html',
-                reportName: 'DAST - OWASP ZAP Report'
-                )
-            }
+        withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
+          sh '''
+            ls -ltr
+            mkdir reports-$BUILD_ID
+            cp -rf coverage/ reports-$BUILD_ID/
+            cp dependency* test-results.xml trivy*.* zap*.* reports-$BUILD_ID/
+            ls -ltr reports-$BUILD_ID/
+          '''
+          s3Upload(
+            file: "reports-$BUILD_ID",
+            bucket: 'solar-system-jenkins-reports-bucket',
+            path: "jenkins-$BUILD_ID/"
+          )
         }
+      }
     }
 
     
