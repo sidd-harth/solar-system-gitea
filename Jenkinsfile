@@ -306,70 +306,70 @@ pipeline {
     //   }
     // }
 
-    stage('K8S Update Image Tag') { // This stage will be get executed on the PR of the github repo app source code (solar-system) from feature to main
-        //when { branch 'PR*' }
-        steps {
-          script {
-            if (fileExists('solar-system-gitops-argocd')) {
-              sh 'rm -rf solar-system-gitops-argocd'
-            }
-          }
-          sh 'git clone -b main https://github.com/azdn949-org/solar-system-gitops-argocd.git'
-          dir('solar-system-gitops-argocd/kubernetes') {
-            sh '''
-              git checkout main
-              git checkout -b feature-$BUILD_ID
+    // stage('K8S Update Image Tag') { // This stage will be get executed on the PR of the github repo app source code (solar-system) from feature to main  //temp comment
+    //     //when { branch 'PR*' }
+    //     steps {
+    //       script {
+    //         if (fileExists('solar-system-gitops-argocd')) {
+    //           sh 'rm -rf solar-system-gitops-argocd'
+    //         }
+    //       }
+    //       sh 'git clone -b main https://github.com/azdn949-org/solar-system-gitops-argocd.git'
+    //       dir('solar-system-gitops-argocd/kubernetes') {
+    //         sh '''
+    //           git checkout main
+    //           git checkout -b feature-$BUILD_ID
               
-              sed -i "s#image: .*#image: azdn949/solar-system:$GIT_COMMIT_ID#g" deployment.yml   
-              git config user.email "azdn949@gmail.com"
-              git config user.name "azdn949"
-              git remote set-url origin https://$GITHUB_TOKEN@github.com/azdn949-org/solar-system-gitops-argocd.git
-              git add deployment.yml
-              git commit -m "Update Docker image to $GIT_COMMIT_ID"
-              git push -u origin feature-$BUILD_ID
-            '''
-          }
-        }
-    }    // sed -i "s#image: .*#image: azdn949/solar-system:$GIT_COMMIT_ID$BUILD_ID#g" deployment.yml
+    //           sed -i "s#image: .*#image: azdn949/solar-system:$GIT_COMMIT_ID#g" deployment.yml   
+    //           git config user.email "azdn949@gmail.com"
+    //           git config user.name "azdn949"
+    //           git remote set-url origin https://$GITHUB_TOKEN@github.com/azdn949-org/solar-system-gitops-argocd.git
+    //           git add deployment.yml
+    //           git commit -m "Update Docker image to $GIT_COMMIT_ID"
+    //           git push -u origin feature-$BUILD_ID
+    //         '''
+    //       }
+    //     }
+    // }    // sed -i "s#image: .*#image: azdn949/solar-system:$GIT_COMMIT_ID$BUILD_ID#g" deployment.yml
 
-    stage('K8S - Raise PR') {
-        //when { branch 'PR*' }
-        environment {
-            REPO_OWNER  = 'azdn949-org'
-            REPO_NAME   = 'solar-system-gitops-argocd'
-            HEAD_BRANCH = "feature-${env.BUILD_ID}"
-            BASE_BRANCH = 'main'
-            PR_TITLE    = "PR #${env.BUILD_ID} - Updated Docker Image"
-        }
-        steps {
-            sh '''
-                JSON_PAYLOAD=$(printf '{"title":"%s","body":"Updated Docker image in deployment manifest","head":"%s","base":"%s"}' \
-                  "$PR_TITLE" "$HEAD_BRANCH" "$BASE_BRANCH")
+    // stage('K8S - Raise PR') {  //temp comment
+    //     //when { branch 'PR*' }
+    //     environment {
+    //         REPO_OWNER  = 'azdn949-org'
+    //         REPO_NAME   = 'solar-system-gitops-argocd'
+    //         HEAD_BRANCH = "feature-${env.BUILD_ID}"
+    //         BASE_BRANCH = 'main'
+    //         PR_TITLE    = "PR #${env.BUILD_ID} - Updated Docker Image"
+    //     }
+    //     steps {
+    //         sh '''
+    //             JSON_PAYLOAD=$(printf '{"title":"%s","body":"Updated Docker image in deployment manifest","head":"%s","base":"%s"}' \
+    //               "$PR_TITLE" "$HEAD_BRANCH" "$BASE_BRANCH")
 
-                curl -sS -f -L -o /dev/null \
-                  -X POST \
-                  -H "Accept: application/vnd.github+json" \
-                  -H "Authorization: Bearer $GITHUB_TOKEN" \
-                  -H "X-GitHub-Api-Version: 2022-11-28" \
-                  "https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/pulls" \
-                  -d "$JSON_PAYLOAD"
-            '''
-        }
-    }
+    //             curl -sS -f -L -o /dev/null \
+    //               -X POST \
+    //               -H "Accept: application/vnd.github+json" \
+    //               -H "Authorization: Bearer $GITHUB_TOKEN" \
+    //               -H "X-GitHub-Api-Version: 2022-11-28" \
+    //               "https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/pulls" \
+    //               -d "$JSON_PAYLOAD"
+    //         '''
+    //     }
+    // }
 
-    stage('App Deployed?') {
-      // when {
-      //   branch 'PR*'
-      // }
-      steps {
-        timeout(time: 1, unit: 'DAYS') {
-          input message: 'Has the PR been merged and Argo CD synced?',
-                ok: 'Yes, proceed with DAST'
-        }
-      }
-    }
+    // stage('App Deployed?') {  //temp comment
+    //   // when {
+    //   //   branch 'PR*'
+    //   // }
+    //   steps {
+    //     timeout(time: 1, unit: 'DAYS') {
+    //       input message: 'Has the PR been merged and Argo CD synced?',
+    //             ok: 'Yes, proceed with DAST'
+    //     }
+    //   }
+    // }
 
-    stage('DAST - OWASP ZAP') { // http://<K8S_IP>:30001/api/docs/ Here replace K8S_IP with k8s worker ip
+    stage('DAST - OWASP ZAP') { // http://<K8S_IP>:30001/api/docs/ Here replace K8S_IP with k8s worker ip   
       // when {
       //   branch 'PR*'
       // }
@@ -378,7 +378,7 @@ pipeline {
           chmod 777 $(pwd)
           docker run -v $(pwd):/zap/wrk/:rw \
             ghcr.io/zaproxy/zaproxy zap-api-scan.py \
-            -t http://65.0.32.62/:30001/api-docs/ \
+            -t http://3.110.41.176/:30001/api-docs/ \
             -f openapi \
             -r zap_report.html \
             -w zap_report.md \
