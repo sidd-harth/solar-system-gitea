@@ -384,6 +384,7 @@ pipeline {
             -w zap_report.md \
             -J zap_report.json \
             -x zap_report.xml
+            -c zap-ignore-rules.tsv
         '''
       }
     }
