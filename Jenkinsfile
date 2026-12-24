@@ -387,8 +387,8 @@ pipeline {
         sh '''
           chmod 777 $(pwd)
           docker run -v $(pwd):/zap/wrk/:rw \
-            ghcr.io/zaproxy/zaproxy zap-api-scan.py \
-            -t http://13.203.160.129:30001/api-docs/ \ 
+            ghcr.io/zaproxy/zaproxy:stable zap-api-scan.py \
+            -t http://13.203.160.129:30001/api-docs/ \
             -f openapi \
             -r zap_report.html \
             -w zap_report.md \
@@ -414,7 +414,7 @@ pipeline {
     stage('Upload - AWS S3') {    //temp comment
       when {
         anyOf {
-          branch 'PR*'
+          changeRequest target: 'main'
           branch 'main'
         }
       }
