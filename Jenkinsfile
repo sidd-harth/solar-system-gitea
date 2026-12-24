@@ -502,9 +502,9 @@ pipeline {
       
                       echo "----- Modifying app.js for Lambda -----"
                       sed -i \
-                        -e '/const PORT = process.env.PORT/,/module.exports = app;/ s|^|//|' \
-                        -e 's|^#module.exports.handler|module.exports.handler|' \
-                        app.js
+                      -e '/const PORT = process.env.PORT/,/module.exports = app;/ s|^|//|' \
+                      -e 's|^[[:space:]]*//module.exports.handler|module.exports.handler|' \
+                      app.js
       
                       echo "----- After Modification app.js -----"
                       tail -5 app.js
