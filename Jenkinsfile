@@ -493,6 +493,11 @@ pipeline {
                           --s3-bucket solar-system-lambda-buckket \
                           --s3-key solar-system-lambda-${BUILD_ID}.zip
                   '''
+
+                sh '''
+                      echo "----- Verify the Deployment -----"
+                      aws lambda get-function-url-config --function-name solar-system-function
+                  '''
               }
           }
       }
