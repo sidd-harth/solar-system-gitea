@@ -460,7 +460,7 @@ pipeline {
                       echo "----- Before Modification index.html-----"
                       grep "SOLAR <i class=\"fa fa-rocket\"></i> SYSTEM" index.html
                       
-                      echo "----- Modifying app.js for Lambda -----"
+                      echo "----- Modifying index.html for Lambda -----"
                       sed -i 's|SOLAR <i class="fa fa-rocket"></i> SYSTEM|SOLAR <i class="fa fa-rocket"></i> SYSTEM "${BUILD_ID}"|g' index.html
 
                       echo "----- After Modification index.html-----"
