@@ -409,7 +409,7 @@ pipeline {
     //   //   }
         
     //   // }
-    //   steps {
+    //   steps {  //temp comment
     //     withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
     //       sh '''
     //         ls -ltr
@@ -427,98 +427,98 @@ pipeline {
     //   }
     // }
 
-    stage('Deploy to Prod?') {
-        // when {
-        //     branch 'main'
-        // }
-        steps {
-            timeout(time: 1, unit: 'DAYS') {
-                input message: 'Deploy to Production?',
-                      ok: 'YES! Let us try this on Production',
-                      submitter: 'admin'
-            }
-        }
-    }
+    // stage('Deploy to Prod?') { //temp comment
+    //     // when {
+    //     //     branch 'main'
+    //     // }
+    //     steps {
+    //         timeout(time: 1, unit: 'DAYS') {
+    //             input message: 'Deploy to Production?',
+    //                   ok: 'YES! Let us try this on Production',
+    //                   submitter: 'admin'
+    //         }
+    //     }
+    // }
 
-    stage('Lambda - S3 Upload & Deploy') {
-          // when { branch 'main' }
-          steps {
-              withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
-                  sh '''
-                      echo "----- Before Modification app.js -----"
-                      tail -5 app.js
+    // stage('Lambda - S3 Upload & Deploy') { //temp comment
+    //       // when { branch 'main' }
+    //       steps {
+    //           withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
+    //               sh '''
+    //                   echo "----- Before Modification app.js -----"
+    //                   tail -5 app.js
       
-                      echo "----- Modifying app.js for Lambda -----"
-                      sed -i \
-                      -e '/const PORT = process.env.PORT/,/module.exports = app;/ s|^|//|' \
-                      -e 's|^[[:space:]]*//module.exports.handler|module.exports.handler|' \
-                      app.js
+    //                   echo "----- Modifying app.js for Lambda -----"
+    //                   sed -i \
+    //                   -e '/const PORT = process.env.PORT/,/module.exports = app;/ s|^|//|' \
+    //                   -e 's|^[[:space:]]*//module.exports.handler|module.exports.handler|' \
+    //                   app.js
       
-                      echo "----- After Modification app.js -----"
-                      tail -5 app.js
+    //                   echo "----- After Modification app.js -----"
+    //                   tail -5 app.js
       
-                      echo "----- Before Modification index.html -----"
-                      grep 'SOLAR <i class="fa fa-rocket"></i> SYSTEM' index.html
+    //                   echo "----- Before Modification index.html -----"
+    //                   grep 'SOLAR <i class="fa fa-rocket"></i> SYSTEM' index.html
       
-                      echo "----- Modifying index.html for Lambda -----"
-                      sed -i "s|SOLAR <i class=\\"fa fa-rocket\\"></i> SYSTEM|SOLAR <i class=\\"fa fa-rocket\\"></i> SYSTEM ${BUILD_ID}|g" index.html
+    //                   echo "----- Modifying index.html for Lambda -----"
+    //                   sed -i "s|SOLAR <i class=\\"fa fa-rocket\\"></i> SYSTEM|SOLAR <i class=\\"fa fa-rocket\\"></i> SYSTEM ${BUILD_ID}|g" index.html
       
-                      echo "----- After Modification index.html -----"
-                      grep 'SOLAR <i class="fa fa-rocket"></i> SYSTEM' index.html
+    //                   echo "----- After Modification index.html -----"
+    //                   grep 'SOLAR <i class="fa fa-rocket"></i> SYSTEM' index.html
       
-                      echo "----- Creating deployment package -----"
-                      zip -qr solar-system-lambda-${BUILD_ID}.zip app* package* index.html node*
-                      ls -ltr solar-system-lambda-${BUILD_ID}.zip
-                  '''
+    //                   echo "----- Creating deployment package -----"
+    //                   zip -qr solar-system-lambda-${BUILD_ID}.zip app* package* index.html node*
+    //                   ls -ltr solar-system-lambda-${BUILD_ID}.zip
+    //               '''
       
-                  s3Upload(
-                      file: "solar-system-lambda-${BUILD_ID}.zip",
-                      bucket: 'solar-system-lambda-buckket'
-                  )
+    //               s3Upload(
+    //                   file: "solar-system-lambda-${BUILD_ID}.zip",
+    //                   bucket: 'solar-system-lambda-buckket'
+    //               )
 
-                   // 3. Update Lambda configuration
+    //                // 3. Update Lambda configuration
                     
 
-                sh '''
-                      echo "----- Update Lambda configuration -----"
-                      aws lambda update-function-configuration \
-                    --function-name solar-system-function \
-                    --environment '{"Variables":{"MONGO_USERNAME":"${MONGO_USERNAME}","MONGO_PASSWORD":"${MONGO_PASSWORD}","MONGO_URI":"${MONGO_URI}"}}'
-                  '''
+    //             sh '''
+    //                   echo "----- Update Lambda configuration -----"
+    //                   aws lambda update-function-configuration \
+    //                 --function-name solar-system-function \
+    //                 --environment '{"Variables":{"MONGO_USERNAME":"${MONGO_USERNAME}","MONGO_PASSWORD":"${MONGO_PASSWORD}","MONGO_URI":"${MONGO_URI}"}}'
+    //               '''
       
-                  sh '''
-                      echo "----- Updating Lambda function code -----"
-                      aws lambda update-function-code \
-                          --function-name solar-system-function \
-                          --s3-bucket solar-system-lambda-buckket \
-                          --s3-key solar-system-lambda-${BUILD_ID}.zip
-                  '''
-              }
-          }
-      }
+    //               sh '''
+    //                   echo "----- Updating Lambda function code -----"
+    //                   aws lambda update-function-code \
+    //                       --function-name solar-system-function \
+    //                       --s3-bucket solar-system-lambda-buckket \
+    //                       --s3-key solar-system-lambda-${BUILD_ID}.zip
+    //               '''
+    //           }
+    //       }
+    //   }
 
-    stage('Lambda - Invoke Function') {
-      // when {
-      //     branch 'main'
-      // }
-      steps {
-          withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
-              sh '''
-              # Wait for Lambda to stabilize
-              sleep 30s
+  //   stage('Lambda - Invoke Function') { //temp comment
+  //     // when {
+  //     //     branch 'main'
+  //     // }
+  //     steps {
+  //         withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
+  //             sh '''
+  //             # Wait for Lambda to stabilize
+  //             sleep 30s
   
-              # Fetch the function URL configuration
-              function_url_data=$(aws lambda get-function-url-config --function-name solar-system-function)
+  //             # Fetch the function URL configuration
+  //             function_url_data=$(aws lambda get-function-url-config --function-name solar-system-function)
   
-              # Extract and normalize the FunctionUrl
-              function_url=$(echo $function_url_data | jq -r '.FunctionUrl | sub("/$"; "")')
+  //             # Extract and normalize the FunctionUrl
+  //             function_url=$(echo $function_url_data | jq -r '.FunctionUrl | sub("/$"; "")')
   
-              # Send a HEAD request to the /live endpoint and check for 200 OK
-              curl -Is $function_url/live | grep -i "200 OK"
-              '''
-          }
-      }
-  }
+  //             # Send a HEAD request to the /live endpoint and check for 200 OK
+  //             curl -Is $function_url/live | grep -i "200 OK"
+  //             '''
+  //         }
+  //     }
+  // }
 
 
 
