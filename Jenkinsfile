@@ -28,6 +28,20 @@ pipeline {
 
     stage('Installing Dependencies') { //temp comment feature/1
       steps {
+
+        // Updating index.html
+        sh '''
+              echo "----- Before Modification index.html -----"
+              grep 'SOLAR <i class="fa fa-rocket"></i> SYSTEM' index.html
+      
+              echo "----- Modifying index.html for Lambda -----"
+              sed -i "s|SOLAR <i class=\\"fa fa-rocket\\"></i> SYSTEM|SOLAR <i class=\\"fa fa-rocket\\"></i> SYSTEM ${BUILD_ID}|g" index.html
+      
+              echo "----- After Modification index.html -----"
+              grep 'SOLAR <i class="fa fa-rocket"></i> SYSTEM' index.html
+        '''
+        
+        // Installing Dependencies
         sh 'npm ci'
       }
     } // stage end - Installing Dependencies
@@ -157,6 +171,10 @@ pipeline {
     // }
 
       stage('SAST - SonarQube') { //temp comment
+        when {
+          // Matches only the 'dev' branch
+          branch 'dev'
+        }
           steps {
               timeout(time: 60, unit: 'SECONDS') {
                   withSonarQubeEnv('sonarqube-server') {
@@ -236,7 +254,7 @@ pipeline {
       } // stage end - Build Docker Image
 
      stage('Push Docker Image') {  //temp comment
-        steps {
+      steps {
           withDockerRegistry(credentialsId: 'docker-hub-credentials', url: '') {
             sh 'docker push azdn949/solar-system:$GIT_COMMIT'
             sh 'docker rmi -f azdn949/solar-system:$GIT_COMMIT'
@@ -245,6 +263,10 @@ pipeline {
       } // stage end - Push Docker Image
 
     stage('Deploy - AWS EC2') { //temp comment
+      when {
+          // Matches only the 'dev' branch
+          branch 'dev'
+      }
       steps {
           script {
               sshagent(['aws-dev-deploy-ec2-instance']) {
@@ -270,6 +292,10 @@ pipeline {
     }  // stage end - Push Docker Image
 
     stage('Integration Testing - AWS EC2') {  //temp comment
+        when {
+          // Matches only the 'dev' branch
+          branch 'dev'
+        }
       steps {
         sh 'printenv | grep -i branch'
     
@@ -282,219 +308,218 @@ pipeline {
       }
     } // stage end - Integration Testing - AWS EC2
 
-    // stage('K8S Update Image Tag') { // This stage will be get executed on the PR of the github repo app source code (solar-system) from feature to main  //temp comment
-    //     //when { branch 'PR*' }
-    //     steps {
-    //       script {
-    //         if (fileExists('solar-system-gitops-argocd')) {
-    //           sh 'rm -rf solar-system-gitops-argocd'
-    //         }
-    //       }
-    //       sh 'git clone -b main https://github.com/azdn949-org/solar-system-gitops-argocd.git'
-    //       dir('solar-system-gitops-argocd/kubernetes') {
-    //         sh '''
-    //           git checkout main
-    //           git checkout -b feature-$BUILD_ID
+    stage('K8S Update Image Tag') { // This stage will be get executed on the PR of the github repo app source code (solar-system) from feature to main  //temp comment
+        when {
+            // Runs only on Pull Requests targeting 'main'
+            changeRequest target: 'main'
+        }
+        steps {
+          script {
+            if (fileExists('solar-system-gitops-argocd')) {
+              sh 'rm -rf solar-system-gitops-argocd'
+            }
+          }
+          sh 'git clone -b main https://github.com/azdn949-org/solar-system-gitops-argocd.git'
+          dir('solar-system-gitops-argocd/kubernetes') {
+            sh '''
+              git checkout main
+              git checkout -b feature-$BUILD_ID
               
-    //           sed -i "s#image: .*#image: azdn949/solar-system:$GIT_COMMIT_ID#g" deployment.yml   
-    //           git config user.email "azdn949@gmail.com"
-    //           git config user.name "azdn949"
-    //           git remote set-url origin https://$GITHUB_TOKEN@github.com/azdn949-org/solar-system-gitops-argocd.git
-    //           git add deployment.yml
-    //           git commit -m "Update Docker image to $GIT_COMMIT_ID"
-    //           git push -u origin feature-$BUILD_ID
-    //         '''
-    //       }
-    //     }
-    // }    // sed -i "s#image: .*#image: azdn949/solar-system:$GIT_COMMIT_ID$BUILD_ID#g" deployment.yml
+              sed -i "s#image: .*#image: azdn949/solar-system:$GIT_COMMIT#g" deployment.yml   
+              git config user.email "azdn949@gmail.com"
+              git config user.name "azdn949"
+              git remote set-url origin https://$GITHUB_TOKEN@github.com/azdn949-org/solar-system-gitops-argocd.git
+              git add deployment.yml
+              git commit -m "Update Docker image to $GIT_COMMIT"
+              git push -u origin feature-$BUILD_ID
+            '''
+          }
+        }
+    }    // sed -i "s#image: .*#image: azdn949/solar-system:$GIT_COMMIT_ID$BUILD_ID#g" deployment.yml
 
-    // stage('K8S - Raise PR') {  //temp comment
-    //     //when { branch 'PR*' }
-    //     environment {
-    //         REPO_OWNER  = 'azdn949-org'
-    //         REPO_NAME   = 'solar-system-gitops-argocd'
-    //         HEAD_BRANCH = "feature-${env.BUILD_ID}"
-    //         BASE_BRANCH = 'main'
-    //         PR_TITLE    = "PR #${env.BUILD_ID} - Updated Docker Image"
-    //     }
-    //     steps {
-    //         sh '''
-    //             JSON_PAYLOAD=$(printf '{"title":"%s","body":"Updated Docker image in deployment manifest","head":"%s","base":"%s"}' \
-    //               "$PR_TITLE" "$HEAD_BRANCH" "$BASE_BRANCH")
+    stage('K8S - Raise PR') {  //temp comment
+        when {
+            // Runs only on Pull Requests targeting 'main'
+            changeRequest target: 'main'
+        }
+        environment {
+            REPO_OWNER  = 'azdn949-org'
+            REPO_NAME   = 'solar-system-gitops-argocd'
+            HEAD_BRANCH = "feature-${env.BUILD_ID}"
+            BASE_BRANCH = 'main'
+            PR_TITLE    = "PR #${env.BUILD_ID} - Updated Docker Image"
+        }
+        steps {
+            sh '''
+                JSON_PAYLOAD=$(printf '{"title":"%s","body":"Updated Docker image in deployment manifest","head":"%s","base":"%s"}' \
+                  "$PR_TITLE" "$HEAD_BRANCH" "$BASE_BRANCH")
 
-    //             curl -sS -f -L -o /dev/null \
-    //               -X POST \
-    //               -H "Accept: application/vnd.github+json" \
-    //               -H "Authorization: Bearer $GITHUB_TOKEN" \
-    //               -H "X-GitHub-Api-Version: 2022-11-28" \
-    //               "https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/pulls" \
-    //               -d "$JSON_PAYLOAD"
-    //         '''
-    //     }
-    // }
+                curl -sS -f -L -o /dev/null \
+                  -X POST \
+                  -H "Accept: application/vnd.github+json" \
+                  -H "Authorization: Bearer $GITHUB_TOKEN" \
+                  -H "X-GitHub-Api-Version: 2022-11-28" \
+                  "https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/pulls" \
+                  -d "$JSON_PAYLOAD"
+            '''
+        }
+    }
 
-    // stage('App Deployed?') {  //temp comment
-    //   // when {
-    //   //   branch 'PR*'
-    //   // }
-    //   steps {
-    //     timeout(time: 1, unit: 'DAYS') {
-    //       input message: 'Has the PR been merged and Argo CD synced?',
-    //             ok: 'Yes, proceed with DAST'
-    //     }
-    //   }
-    // }
+    stage('App Deployed?') {  //temp comment
+      when {
+            // Runs only on Pull Requests targeting 'main'
+            changeRequest target: 'main'
+      }
+      steps {
+        timeout(time: 1, unit: 'DAYS') {
+          input message: 'Has the PR been merged and Argo CD synced?',
+                ok: 'Yes, proceed with DAST'
+        }
+      }
+    }
 
-    // stage('DAST - OWASP ZAP') { // http://<K8S_IP>:30001/api/docs/ Here replace K8S_IP with k8s worker ip    //temp comment
-    //   // when {
-    //   //   branch 'PR*'
-    //   // }
-    //   steps {
-    //     sh '''
-    //       chmod 777 $(pwd)
-    //       docker run -v $(pwd):/zap/wrk/:rw \
-    //         ghcr.io/zaproxy/zaproxy zap-api-scan.py \
-    //         -t http://3.110.41.176:30001/api-docs/ \
-    //         -f openapi \
-    //         -r zap_report.html \
-    //         -w zap_report.md \
-    //         -J zap_report.json \
-    //         -x zap_report.xml \
-    //         -c zap-ignore-rules.tsv
-    //     '''
-    //   }
-    //   post {
-    //     always {
-    //         publishHTML(
-    //             allowMissing: true,
-    //             alwaysLinkToLastBuild: true,
-    //             keepAll: true,
-    //             reportDir: './',
-    //             reportFiles: 'zap_report.html',
-    //             reportName: 'DAST - OWASP ZAP Report'
-    //             )
-    //         }
-    //     }
-    // }
+    stage('DAST - OWASP ZAP') { // http://<K8S_WORKER_IP>:30001/api/docs/ Here replace K8S_IP with k8s worker ip    //temp comment
+      when {
+          // Runs only on Pull Requests targeting 'main'
+          changeRequest target: 'main'
+      }
+      steps {
+        sh '''
+          chmod 777 $(pwd)
+          docker run -v $(pwd):/zap/wrk/:rw \
+            ghcr.io/zaproxy/zaproxy zap-api-scan.py \
+            -t http://13.203.160.129:30001/api-docs/ \ 
+            -f openapi \
+            -r zap_report.html \
+            -w zap_report.md \
+            -J zap_report.json \
+            -x zap_report.xml \
+            -c zap-ignore-rules.tsv
+        '''
+      }
+      post {
+        always {
+            publishHTML(
+                allowMissing: true,
+                alwaysLinkToLastBuild: true,
+                keepAll: true,
+                reportDir: './',
+                reportFiles: 'zap_report.html',
+                reportName: 'DAST - OWASP ZAP Report'
+                )
+            }
+        }
+    }
 
-    // stage('Upload - AWS S3') {    //temp comment
-    //   // when {
-    //   //   anyOf {
-    //   //     branch 'PR*'
-    //   //     branch 'main'
-    //   //   }
-        
-    //   // }
-    //   steps {  //temp comment
-    //     withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
-    //       sh '''
-    //         ls -ltr
-    //         mkdir reports-$BUILD_ID
-    //         cp -rf coverage/ reports-$BUILD_ID/
-    //         cp dependency* test-results.xml trivy*.* zap*.* reports-$BUILD_ID/
-    //         ls -ltr reports-$BUILD_ID/
-    //       '''
-    //       s3Upload(
-    //         file: "reports-$BUILD_ID",
-    //         bucket: 'solar-system-jenkins-reports-buckket',
-    //         path: "jenkins-$BUILD_ID/"
-    //       )
-    //     }
-    //   }
-    // }
+    stage('Upload - AWS S3') {    //temp comment
+      when {
+        anyOf {
+          branch 'PR*'
+          branch 'main'
+        }
+      }
+      steps {  //temp comment
+        withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
+          sh '''
+            ls -ltr
+            mkdir reports-$BUILD_ID
+            cp -rf coverage/ reports-$BUILD_ID/
+            cp dependency* test-results.xml trivy*.* zap*.* reports-$BUILD_ID/
+            ls -ltr reports-$BUILD_ID/
+          '''
+          s3Upload(
+            file: "reports-$BUILD_ID",
+            bucket: 'solar-system-jenkins-reports-buckket',
+            path: "jenkins-$BUILD_ID/"
+          )
+        }
+      }
+    }
 
-    // stage('Deploy to Prod?') { //temp comment
-    //     // when {
-    //     //     branch 'main'
-    //     // }
-    //     steps {
-    //         timeout(time: 1, unit: 'DAYS') {
-    //             input message: 'Deploy to Production?',
-    //                   ok: 'YES! Let us try this on Production',
-    //                   submitter: 'admin'
-    //         }
-    //     }
-    // }
+    stage('Deploy to Prod?') { //temp comment
+        when {
+            branch 'main'
+        }
+        steps {
+            timeout(time: 1, unit: 'DAYS') {
+                input message: 'Deploy to Production?',
+                      ok: 'YES! Let us try this on Production',
+                      submitter: 'admin'
+            }
+        }
+    }
 
-    // stage('Lambda - S3 Upload & Deploy') { //temp comment
-    //       // when { branch 'main' }
-    //       steps {
-    //           withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
-    //               sh '''
-    //                   echo "----- Before Modification app.js -----"
-    //                   tail -5 app.js
+    stage('Lambda - S3 Upload & Deploy') { //temp comment
+          when { branch 'main' }
+          steps {
+              withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
+                  sh '''
+                      echo "----- Before Modification app.js -----"
+                      tail -5 app.js
       
-    //                   echo "----- Modifying app.js for Lambda -----"
-    //                   sed -i \
-    //                   -e '/const PORT = process.env.PORT/,/module.exports = app;/ s|^|//|' \
-    //                   -e 's|^[[:space:]]*//module.exports.handler|module.exports.handler|' \
-    //                   app.js
+                      echo "----- Modifying app.js for Lambda -----"
+                      sed -i \
+                      -e '/const PORT = process.env.PORT/,/module.exports = app;/ s|^|//|' \
+                      -e 's|^[[:space:]]*//module.exports.handler|module.exports.handler|' \
+                      app.js
       
-    //                   echo "----- After Modification app.js -----"
-    //                   tail -5 app.js
+                      echo "----- After Modification app.js -----"
+                      tail -5 app.js
+    
       
-    //                   echo "----- Before Modification index.html -----"
-    //                   grep 'SOLAR <i class="fa fa-rocket"></i> SYSTEM' index.html
+                      echo "----- Creating deployment package -----"
+                      zip -qr solar-system-lambda-${BUILD_ID}.zip app* package* index.html node*
+                      ls -ltr solar-system-lambda-${BUILD_ID}.zip
+                  '''
       
-    //                   echo "----- Modifying index.html for Lambda -----"
-    //                   sed -i "s|SOLAR <i class=\\"fa fa-rocket\\"></i> SYSTEM|SOLAR <i class=\\"fa fa-rocket\\"></i> SYSTEM ${BUILD_ID}|g" index.html
-      
-    //                   echo "----- After Modification index.html -----"
-    //                   grep 'SOLAR <i class="fa fa-rocket"></i> SYSTEM' index.html
-      
-    //                   echo "----- Creating deployment package -----"
-    //                   zip -qr solar-system-lambda-${BUILD_ID}.zip app* package* index.html node*
-    //                   ls -ltr solar-system-lambda-${BUILD_ID}.zip
-    //               '''
-      
-    //               s3Upload(
-    //                   file: "solar-system-lambda-${BUILD_ID}.zip",
-    //                   bucket: 'solar-system-lambda-buckket'
-    //               )
+                  s3Upload(
+                      file: "solar-system-lambda-${BUILD_ID}.zip",
+                      bucket: 'solar-system-lambda-buckket'
+                  )
 
-    //                // 3. Update Lambda configuration
+                   // 3. Update Lambda configuration
                     
 
-    //             sh '''
-    //                   echo "----- Update Lambda configuration -----"
-    //                   aws lambda update-function-configuration \
-    //                 --function-name solar-system-function \
-    //                 --environment '{"Variables":{"MONGO_USERNAME":"${MONGO_USERNAME}","MONGO_PASSWORD":"${MONGO_PASSWORD}","MONGO_URI":"${MONGO_URI}"}}'
-    //               '''
+                sh '''
+                      echo "----- Update Lambda configuration -----"
+                      aws lambda update-function-configuration \
+                    --function-name solar-system-function \
+                    --environment '{"Variables":{"MONGO_USERNAME":"${MONGO_USERNAME}","MONGO_PASSWORD":"${MONGO_PASSWORD}","MONGO_URI":"${MONGO_URI}"}}'
+                  '''
       
-    //               sh '''
-    //                   echo "----- Updating Lambda function code -----"
-    //                   aws lambda update-function-code \
-    //                       --function-name solar-system-function \
-    //                       --s3-bucket solar-system-lambda-buckket \
-    //                       --s3-key solar-system-lambda-${BUILD_ID}.zip
-    //               '''
-    //           }
-    //       }
-    //   }
+                  sh '''
+                      echo "----- Updating Lambda function code -----"
+                      aws lambda update-function-code \
+                          --function-name solar-system-function \
+                          --s3-bucket solar-system-lambda-buckket \
+                          --s3-key solar-system-lambda-${BUILD_ID}.zip
+                  '''
+              }
+          }
+      }
 
-  //   stage('Lambda - Invoke Function') { //temp comment
-  //     // when {
-  //     //     branch 'main'
-  //     // }
-  //     steps {
-  //         withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
-  //             sh '''
-  //             # Wait for Lambda to stabilize
-  //             sleep 30s
+    stage('Lambda - Invoke Function') { //temp comment
+      when {
+          branch 'main'
+      }
+      steps {
+          withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
+              sh '''
+              # Wait for Lambda to stabilize
+              sleep 30s
   
-  //             # Fetch the function URL configuration
-  //             function_url_data=$(aws lambda get-function-url-config --function-name solar-system-function)
+              # Fetch the function URL configuration
+              function_url_data=$(aws lambda get-function-url-config --function-name solar-system-function)
   
-  //             # Extract and normalize the FunctionUrl
-  //             function_url=$(echo $function_url_data | jq -r '.FunctionUrl | sub("/$"; "")')
+              # Extract and normalize the FunctionUrl
+              function_url=$(echo $function_url_data | jq -r '.FunctionUrl | sub("/$"; "")')
   
-  //             # Send a HEAD request to the /live endpoint and check for 200 OK
-  //             curl -Is $function_url/live | grep -i "200 OK"
-  //             '''
-  //         }
-  //     }
-  // }
+              # Send a HEAD request to the /live endpoint and check for 200 OK
+              curl -Is $function_url/live | grep -i "200 OK"
+              '''
+          }
+      }
+  }
 
 
 
