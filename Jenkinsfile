@@ -445,7 +445,7 @@ pipeline {
           steps {
               withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
                   sh '''
-                      echo "----- Before Modification -----"
+                      echo "----- Before Modification app.js-----"
                       tail -5 app.js
       
                       echo "----- Modifying app.js for Lambda -----"
@@ -454,14 +454,26 @@ pipeline {
                       -e 's/^#module.exports.handler/module.exports.handler/' \
                       app.js
       
-                      echo "----- After Modification -----"
+                      echo "----- After Modification app.js-----"
                       tail -5 app.js
+
+                      echo "----- Before Modification index.html-----"
+                      grep "SOLAR <i class=\"fa fa-rocket\"></i> SYSTEM" index.html
+                      
+                      echo "----- Modifying app.js for Lambda -----"
+                      sed -i 's|SOLAR <i class="fa fa-rocket"></i> SYSTEM|SOLAR <i class="fa fa-rocket"></i> SYSTEM "${BUILD_ID}"|g' index.html
+
+                      echo "----- After Modification index.html-----"
+                      grep "SOLAR <i class=\"fa fa-rocket\"></i> SYSTEM" index.html
                   '''
       
                   sh '''
                       echo "----- Creating deployment package -----"
                       zip -qr solar-system-lambda-${BUILD_ID}.zip app* package* index.html node*
                       ls -ltr solar-system-lambda-${BUILD_ID}.zip
+
+                      echo "----- After Modification -----"
+                      tail -5 app.js
                   '''
       
                   s3Upload(
