@@ -10,148 +10,137 @@ pipeline {
      MONGO_DB_CREDS = credentials('mongo-db-credentials')
      MONGO_USERNAME = credentials('mongo-db-username')
      MONGO_PASSWORD = credentials('mongo-db-password')
-     // SONAR_SCANNER_HOME = tool 'sonarqube-scanner'
-     GIT_COMMIT_ID = "03815347acfdc5f41409d1d1dde3ad472bc31b89"  // ece312ad2a236ac62e9b34d543bef4959575575b   
+     SONAR_SCANNER_HOME = tool 'sonarqube-scanner'
+     //GIT_COMMIT_ID = "03815347acfdc5f41409d1d1dde3ad472bc31b89"  // ece312ad2a236ac62e9b34d543bef4959575575b   
      GITHUB_TOKEN = credentials('github-token')
   }
 
   stages {
 
-    stage('VM Node Version') {
+    stage('VM Node Version') { //temp comment feature/1
       steps {
         sh '''
           node -v
           npm -v
         '''
       }
-    }
+    } // stage end - VM Node Version
 
-    // stage('Installing Dependencies') { //temp comment
-    //   steps {
-    //     sh 'npm ci'
-    //   }
-    // }
+    stage('Installing Dependencies') { //temp comment feature/1
+      steps {
+        sh 'npm ci'
+      }
+    } // stage end - Installing Dependencies
 
 
-// stage('Dependency Scanning') { // temp comment
-//   parallel {
-//     stage('NPM Dependency Audit') { // temp comment
-//       steps {
-//         // sh 'npm audit --omit=dev --audit-level=critical'
-//         // sh 'echo $?'
-//       }
-//     }
+     stage('Dependency Scanning') { // temp comment feature/1
+        parallel {
+          
+          stage('NPM Dependency Audit') {
+            steps {
+                sh 'npm audit --omit=dev --audit-level=critical'
+                sh 'echo $?'
+            }
+          }  // stage end - NPM Dependency Audit
+      
+          // stage('OWASP Dependency Check') {
+          //   steps {
+          //     echo "OWASP Dependency Check without API key"
+          //     // dependencyCheck additionalArguments: '''
+          //     //   --scan ./
+          //     //   --out ./
+          //     //   --format 'XML'
+          //     //   --format 'HTML'
+          //     //   --disableYarnAudit
+          //     //   --noupdate
+          //     //   --prettyPrint
+          //     // ''', odcInstallation: 'owasp'
+          //     }
+          //  }
+      
+        stage('OWASP Dependency Check') { 
+          environment {
+              NVD_API_KEY = credentials('nvd-api-key')
+          }
+          steps {
+              echo "OWASP Dependency Check with API Key"
+              dependencyCheck additionalArguments: """
+                  --scan './'
+                  --out './'
+                  --format 'ALL'
+                  --nvdApiKey ${NVD_API_KEY}
+                  --nvdValidForHours 48
+                  --disableYarnAudit
+                  --prettyPrint
+              """, odcInstallation: 'owasp'
+          }
+          post {
+            always {
+                  dependencyCheckPublisher(
+                    pattern: 'dependency-check-report.xml',
+                    failedTotalCritical: 1,
+                    unstableTotalCritical: 1,
+                    unstableTotalHigh: 999,
+                    unstableTotalMedium: 999,
+                    unstableTotalLow: 999,
+                    stopBuild: true
+                )
 
-//     stage('OWASP Dependency Check') {
-//       steps {
-//         echo "OWASP Dependency Check without API key"
-//         // dependencyCheck additionalArguments: '''
-//         //   --scan ./
-//         //   --out ./
-//         //   --format 'XML'
-//         //   --format 'HTML'
-//         //   --disableYarnAudit
-//         //   --noupdate
-//         //   --prettyPrint
-//         // ''', odcInstallation: 'owasp'
-//         }
-//      }
+                publishHTML([
+                    allowMissing: false,
+                    alwaysLinkToLastBuild: true,
+                    keepAll: true,
+                    reportDir: './',
+                    reportFiles: 'dependency-check-report.html',
+                    reportName: 'Dependency Check HTML Report'
+                ])
+            }
+          }
+      } // stage end - OWASP Dependency Check
+  
+     } // paralle stage end
+  } // stage end - Dependency Scanning end
 
-// //   stage('OWASP Dependency Check') {
-// //     environment {
-// //         NVD_API_KEY = credentials('nvd-api-key')
-// //     }
-// //     steps {
-// //         echo "OWASP Dependency Check with API Key"
-// //         dependencyCheck additionalArguments: """
-// //             --scan './'
-// //             --out './'
-// //             --format 'ALL'
-// //             --nvdApiKey ${NVD_API_KEY}
-// //             --nvdValidForHours 48
-// //             --disableYarnAudit
-// //             --prettyPrint
-// //         """, odcInstallation: 'owasp'
-// //     }
-// // }
-    
+ 
+    stage('Unit Testing') { // temp comment
+      steps {
+          sh '''
+            pkill -f "node app.js" || true
+            npm test
+          '''
+      }
+      post {
+        always {
+          sh 'cat test-results.xml || true'
+          junit allowEmptyResults: true, testResults: '**/test-results.xml'
+        }
+      }
+    } // stage end - Unit Testing
 
-//     } //paralle stage end
-//   } //stage Dependency Scanning end
 
-    // stage('Unit Testing') {
-    //   steps {
-    //     withCredentials([
-    //       usernamePassword(
-    //         credentialsId: 'mongo-db-credentials',
-    //         usernameVariable: 'MONGO_USERNAME',
-    //         passwordVariable: 'MONGO_PASSWORD'
-    //       )
-    //     ]) {
-    //       sh '''
-    //         pkill -f "node app.js" || true
-    //         npm test
-    //       '''
-    //     }
-    //   }
-    //   post {
-    //     always {
-    //       sh 'cat test-results.xml || true'
-    //       junit allowEmptyResults: true, testResults: '**/test-results.xml'
-    //     }
-    //   }
-    // }
-
-    // stage('Unit Testing') { // temp comment
-    //   steps {
-    //       sh '''
-    //         pkill -f "node app.js" || true
-    //         npm test
-    //       '''
-    //   }
-    // }  
-
-    //  stage('Code Coverage') {
-    //   steps {
-    //     withCredentials([usernamePassword(
-    //       credentialsId: 'mongo-db-credentials',
-    //       usernameVariable: 'MONGO_USERNAME',
-    //       passwordVariable: 'MONGO_PASSWORD'
-    //     )]) {
-    //       catchError(
-    //         buildResult: 'SUCCESS',
-    //         stageResult: 'UNSTABLE',
-    //         message: 'Coverage below threshold; will be fixed soon'
-    //       ) {
-    //         sh 'npm run coverage'
-    //       }
-    //     }
-    //   }
-    //   post {
-    //     always {
-    //       publishHTML([
-    //         allowMissing: true,
-    //         alwaysLinkToLastBuild: true,
-    //         keepAll: true,
-    //         reportDir: 'coverage/lcov-report',
-    //         reportFiles: 'index.html',
-    //         reportName: 'Code Coverage HTML Report'
-    //       ])
-    //     }
-    //   }
-    // }
-
-    //  stage('Code Coverage') {   // temp comment
-    //   steps {
-    //       catchError(
-    //         buildResult: 'SUCCESS',
-    //         stageResult: 'UNSTABLE',
-    //         message: 'Coverage below threshold; will be fixed soon'
-    //       ) {
-    //         sh 'npm run coverage'
-    //       }
-    //    }
-    // }
+    stage('Code Coverage') {   // temp comment
+      steps {
+          catchError(
+            buildResult: 'SUCCESS',
+            stageResult: 'UNSTABLE',
+            message: 'Coverage below threshold; will be fixed soon'
+          ) {
+            sh 'npm run coverage'
+          }
+       }
+      post {
+          always {
+              publishHTML([
+                allowMissing: true,
+                alwaysLinkToLastBuild: true,
+                keepAll: true,
+                reportDir: 'coverage/lcov-report',
+                reportFiles: 'index.html',
+                reportName: 'Code Coverage HTML Report'
+              ])
+          }
+       }
+    } // stage end - Code Coverage
 
     // stage('SAST - SonarQube Cloud') {
     //   steps {
@@ -167,144 +156,131 @@ pipeline {
     //   }
     // }
 
-  //   stage('SAST - SonarQube') { //temp comment
-  //     steps {
-  //         timeout(time: 60, unit: 'SECONDS') {
-  //             withSonarQubeEnv('sonarqube-server') {
-  //                 sh '''
-  //                      $SONAR_SCANNER_HOME/bin/sonar-scanner \
-  //                         -Dsonar.projectKey=solar-system \
-  //                         -Dsonar.sources=app.js \
-  //                         -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
-  //                 '''
-  //             }
-  //         }
-  //         waitForQualityGate abortPipeline: true
-  //     }
-  // }
+      stage('SAST - SonarQube') { //temp comment
+          steps {
+              timeout(time: 60, unit: 'SECONDS') {
+                  withSonarQubeEnv('sonarqube-server') {
+                      sh '''
+                           $SONAR_SCANNER_HOME/bin/sonar-scanner \
+                              -Dsonar.projectKey=solar-system \
+                              -Dsonar.sources=app.js \
+                              -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+                      '''
+                  }
+              }
+              waitForQualityGate abortPipeline: true
+          }
+      }  // stage end - SAST - SonarQube
 
-      // stage('Build Docker Image') { //temp comment
-      //     steps {
-      //         // Print all available environment variables
-      //         //sh 'printenv'
-              
-      //         // Build and tag the Docker image
-      //         sh 'docker build -t azdn949/solar-system:$GIT_COMMIT .'
-      //     }
-      // }
+      stage('Build Docker Image') { //temp comment
+          steps {
+              // Build and tag the Docker image
+              sh 'docker build -t azdn949/solar-system:$GIT_COMMIT .'
+          }
+      } // stage end - Build Docker Image
 
-// stage('Trivy Vulnerability Scanner') {  //temp comment
-//   steps {
-//     sh '''
-//       # 1. Run a single JSON scan for all target severities
-//       trivy image azdn949/solar-system:$GIT_COMMIT \
-//         --severity LOW,MEDIUM,HIGH,CRITICAL \
-//         --exit-code 0 \
-//         --quiet \
-//         --format json -o trivy-image-all.json
+      stage('Trivy Vulnerability Scanner') {  //temp comment
+        steps {
+          sh '''
+            # 1. Run a single JSON scan for all target severities
+            trivy image azdn949/solar-system:$GIT_COMMIT \
+              --severity LOW,MEDIUM,HIGH,CRITICAL \
+              --exit-code 0 \
+              --quiet \
+              --format json -o trivy-image-all.json
+      
+            # 2. Fail the build if any CRITICAL vulnerabilities exist
+            trivy convert \
+              --severity CRITICAL \
+              --exit-code 1 \
+              --format table \
+              trivy-image-all.json
+          '''
+        }
+        post {
+          always {
+            // Note the '@' prefix before every template path
+            sh '''
+              trivy convert --severity LOW,MEDIUM,HIGH --format template \
+                --template "@/usr/local/share/trivy/templates/html.tpl" \
+                --output trivy-image-medium.html trivy-image-all.json
+      
+              trivy convert --severity CRITICAL --format template \
+                --template "@/usr/local/share/trivy/templates/html.tpl" \
+                --output trivy-image-critical.html trivy-image-all.json
+      
+              trivy convert --severity LOW,MEDIUM,HIGH --format template \
+                --template "@/usr/local/share/trivy/templates/junit.tpl" \
+                --output trivy-image-medium.xml trivy-image-all.json
+      
+              trivy convert --severity CRITICAL --format template \
+                --template "@/usr/local/share/trivy/templates/junit.tpl" \
+                --output trivy-image-critical.xml trivy-image-all.json
+            '''
+      
+            junit allowEmptyResults: true, testResults: 'trivy-image-critical.xml'
+            //junit allowEmptyResults: true, skipMarkingBuildUnstable: true, testResults: 'trivy-image-medium.xml'
+      
+            publishHTML([
+              allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
+              reportDir: '.', reportFiles: 'trivy-image-critical.html',
+              reportName: 'Critical Vulnerabilities', useWrapperFileDirectly: true
+            ])
+            publishHTML([
+              allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
+              reportDir: '.', reportFiles: 'trivy-image-medium.html',
+              reportName: 'Medium/Low Vulnerabilities', useWrapperFileDirectly: true
+            ])
+          }
+        }
+      } // stage end - Build Docker Image
 
-//       # 2. Fail the build if any CRITICAL vulnerabilities exist
-//       trivy convert \
-//         --severity CRITICAL \
-//         --exit-code 1 \
-//         --format table \
-//         trivy-image-all.json
-//     '''
-//   }
-//   post {
-//     always {
-//       // Note the '@' prefix before every template path
-//       sh '''
-//         trivy convert --severity LOW,MEDIUM,HIGH --format template \
-//           --template "@/usr/local/share/trivy/templates/html.tpl" \
-//           --output trivy-image-medium.html trivy-image-all.json
+     stage('Push Docker Image') {  //temp comment
+        steps {
+          withDockerRegistry(credentialsId: 'docker-hub-credentials', url: '') {
+            sh 'docker push azdn949/solar-system:$GIT_COMMIT'
+            sh 'docker rmi -f azdn949/solar-system:$GIT_COMMIT'
+          }
+        }
+      } // stage end - Push Docker Image
 
-//         trivy convert --severity CRITICAL --format template \
-//           --template "@/usr/local/share/trivy/templates/html.tpl" \
-//           --output trivy-image-critical.html trivy-image-all.json
-
-//         trivy convert --severity LOW,MEDIUM,HIGH --format template \
-//           --template "@/usr/local/share/trivy/templates/junit.tpl" \
-//           --output trivy-image-medium.xml trivy-image-all.json
-
-//         trivy convert --severity CRITICAL --format template \
-//           --template "@/usr/local/share/trivy/templates/junit.tpl" \
-//           --output trivy-image-critical.xml trivy-image-all.json
-//       '''
-
-//       junit allowEmptyResults: true, testResults: 'trivy-image-critical.xml'
-//       //junit allowEmptyResults: true, skipMarkingBuildUnstable: true, testResults: 'trivy-image-medium.xml'
-
-//       publishHTML([
-//         allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
-//         reportDir: '.', reportFiles: 'trivy-image-critical.html',
-//         reportName: 'Critical Vulnerabilities', useWrapperFileDirectly: true
-//       ])
-//       publishHTML([
-//         allowMissing: true, alwaysLinkToLastBuild: true, keepAll: true,
-//         reportDir: '.', reportFiles: 'trivy-image-medium.html',
-//         reportName: 'Medium/Low Vulnerabilities', useWrapperFileDirectly: true
-//       ])
-//     }
-//   }
-// }
-
-   // stage('Push Docker Image') {  //temp comment
-   //    steps {
-   //      withDockerRegistry(credentialsId: 'docker-hub-credentials', url: '') {
-   //        sh 'docker push azdn949/solar-system:$GIT_COMMIT'
-   //        sh 'docker rmi -f azdn949/solar-system:$GIT_COMMIT'
-   //      }
-   //    }
-   //  } 
-
-    // stage('Deploy - AWS EC2') { //temp comment
-    //   when {
-    //       expression {
-    //           return env.GIT_BRANCH ==~ /origin\/feature\/.*/
-    //       }
-    //   }
-    //   steps {
-    //       script {
-    //           sshagent(['aws-dev-deploy-ec2-instance']) {
-    //               sh '''
-    //               ssh -o StrictHostKeyChecking=no ubuntu@13.126.27.50 "
-    //               if sudo docker ps -a | grep -q 'solar-system'; then
-    //                   echo 'Container found. Stopping...'
-    //                   sudo docker stop solar-system && sudo docker rm -f solar-system
-    //                   echo 'Container stopped and removed.'
-    //               fi
+    stage('Deploy - AWS EC2') { //temp comment
+      steps {
+          script {
+              sshagent(['aws-dev-deploy-ec2-instance']) {
+                  sh '''
+                  ssh -o StrictHostKeyChecking=no ubuntu@52.66.247.1 "
+                  if sudo docker ps -a | grep -q 'solar-system'; then
+                      echo 'Container found. Stopping...'
+                      sudo docker stop solar-system && sudo docker rm -f solar-system
+                      echo 'Container stopped and removed.'
+                  fi
   
-    //               sudo docker run --name solar-system \
-    //                 -e MONGO_URI=$MONGO_URI \
-    //                 -e MONGO_USERNAME=$MONGO_USERNAME \
-    //                 -e MONGO_PASSWORD=$MONGO_PASSWORD \
-    //                 -p 3001:3001 -d azdn949/solar-system:$GIT_COMMIT_ID        
-    //               "
-    //               '''
-    //                //Replace GIT_COMMIT_ID with GIT_COMMIT
-    //           }
-    //       }
-    //    }
-    // }
+                  sudo docker run --name solar-system \
+                    -e MONGO_URI=$MONGO_URI \
+                    -e MONGO_USERNAME=$MONGO_USERNAME \
+                    -e MONGO_PASSWORD=$MONGO_PASSWORD \
+                    -p 3001:3001 -d azdn949/solar-system:$GIT_COMMIT        
+                  "
+                  '''
+                   //Replace GIT_COMMIT_ID with GIT_COMMIT
+              }
+          }
+       }
+    }  // stage end - Push Docker Image
 
-    // stage('Integration Testing - AWS EC2') {  //temp comment
-    //   when {
-    //       expression {
-    //           return env.GIT_BRANCH ==~ /origin\/feature\/.*/
-    //       }
-    //   }
-    //   steps {
-    //     sh 'printenv | grep -i branch'
+    stage('Integration Testing - AWS EC2') {  //temp comment
+      steps {
+        sh 'printenv | grep -i branch'
     
-    //     withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
-    //             sh '''
-    //                 chmod +x integration-testing-ec2.sh
-    //                 bash integration-testing-ec2.sh
-    //             '''
-    //     }
-    //   }
-    // }
+        withAWS(credentials: 'aws-s3-ec2-lambda-creds', region: 'ap-south-1') {
+                sh '''
+                    chmod +x integration-testing-ec2.sh
+                    bash integration-testing-ec2.sh
+                '''
+        }
+      }
+    } // stage end - Integration Testing - AWS EC2
 
     // stage('K8S Update Image Tag') { // This stage will be get executed on the PR of the github repo app source code (solar-system) from feature to main  //temp comment
     //     //when { branch 'PR*' }
@@ -523,44 +499,5 @@ pipeline {
 
 
     
-  } //stages end
-
-   post {
-      always {
-             // OWASP Dependency Check Stage
-            //    dependencyCheckPublisher(
-            //     pattern: 'dependency-check-report.xml',
-            //     failedTotalCritical: 1,
-            //     unstableTotalCritical: 1,
-            //     unstableTotalHigh: 999,
-            //     unstableTotalMedium: 999,
-            //     unstableTotalLow: 999,
-            //     stopBuild: true
-            // )
-
-            // publishHTML([
-            //     allowMissing: false,
-            //     alwaysLinkToLastBuild: true,
-            //     keepAll: true,
-            //     reportDir: './',
-            //     reportFiles: 'dependency-check-report.html',
-            //     reportName: 'Dependency Check HTML Report'
-            // ])
-                
-          // Unit Testing Stage
-            junit allowEmptyResults: true, testResults: '**/test-results.xml'
-        
-          // Code Coverage Stage
-            publishHTML([
-              allowMissing: true,
-              alwaysLinkToLastBuild: true,
-              keepAll: true,
-              reportDir: 'coverage/lcov-report',
-              reportFiles: 'index.html',
-              reportName: 'Code Coverage HTML Report'
-            ])
-        
-        } //always end
-    } //post section end
-  
+  } //stages end 
 }//pipeline end
